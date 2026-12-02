@@ -1,18 +1,20 @@
 # IMS Projekt T9: Přeprava, úprava a skladování ropy a zemního plynu
 
+**Autoři:** Daniel Čapka (`xcapkad00`), Miroslav Krystýn (`xkrystm00`)
+
 Diskrétní simulační model zásobování České republiky zemním plynem (systém hromadné obsluhy) implementovaný v jazyce C++17 s knihovnou **SIMLIB**.
 
 ## Požadavky
-- Překladač `g++` (podpora C++17), `make`
+- Překladač `g++` (podpora C++17), `make`, `zip`
 - Nainstalovaná knihovna **SIMLIB** (`simlib.h`, `-lsimlib`)
 - Pro vyhodnocení experimentů a generování grafů (volitelné, mimo samotný model): `python3`, `pandas`, `matplotlib`
 
-## Struktura adresáře
-- `src/model.cpp` – zdrojový kód simulačního modelu (C++17 + SIMLIB)
-- `Makefile` – překlad a spouštění simulace
-- `scripts/run_experiments.py` – spouštění série experimentů a tvorba grafů
+## Struktura projektu
+- `src/model.cpp` – komentovaný zdrojový kód simulačního modelu (C++17 + SIMLIB)
+- `Makefile` – překlad, spouštění simulace a tvorba odevzdávacího archivu
+- `scripts/run_experiments.py` – spouštění série experimentů (80 replikací) a generování grafů
 - `results/` – CSV výstupy experimentů a vygenerované grafy (`results/plots/`)
-- `docs/` – přehled vstupních dat (`analyza_a_data.md`) a citací (`reference.bib`)
+- `dokumentace.pdf` – simulační studie ve formátu PDF
 
 ## Překlad a spuštění
 
@@ -29,6 +31,11 @@ make run
 Spuštění všech 6 experimentů (80 replikací na scénář) a vygenerování grafů do `results/plots/`:
 ```bash
 make experiments
+```
+
+Vytvoření odevzdávacího archivu `xcapkad00_xkrystm00.zip` (včetně `dokumentace.pdf`):
+```bash
+make zip
 ```
 
 Úklid přeložených souborů a výstupů:
