@@ -1,0 +1,268 @@
+\documentclass[a4paper,11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[czech]{babel}
+\usepackage{graphicx}
+\usepackage{geometry}
+\usepackage{titlesec}
+\usepackage{titling}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage[section]{placeins}
+\usepackage{hyperref}
+\usepackage{amsmath}
+
+% Geometry settings
+\geometry{
+    top=2.5cm,
+    bottom=2.5cm,
+    left=2.5cm,
+    right=2.5cm
+}
+
+% Font settings
+\renewcommand{\familydefault}{\sfdefault}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.8em}
+
+\begin{document}
+
+% --- TITLE PAGE ---
+\begin{titlepage}
+    \vspace*{1cm}
+    \begin{center}
+        % LOGO
+        % Nahrajte soubor fit_logo.png do stejne slozky v Overleafu
+        \IfFileExists{fit_logo.png}{%
+            \includegraphics[width=0.8\textwidth]{fit_logo.png}%
+        }{%
+            \vspace{1.5cm}%
+            {\large \textbf{VYSOKÉ UČENÍ TECHNICKÉ V BRNĚ}}\\
+            {\large Fakulta informačních technologií}%
+            \vspace{1.5cm}%
+        }
+
+        \vspace{2cm}
+
+        % TITLE
+        {\Huge \textbf{Simulační studie k projektu IMS}}\\[0.5cm]
+        {\Large T9: Přeprava, úprava a skladování ropy a zemního plynu}
+
+        \vspace{1.5cm}
+    \end{center}
+
+    \vspace{1.5cm}
+
+    % --- METADATA ---
+    \begin{center}
+        {\Large \textbf{Autoři projektu}}
+
+        \vspace{1cm}
+
+        {\Huge \textbf{Daniel Čapka}} \\[0.2cm]
+        {\Large \texttt{xcapkad00}} \\[0.8cm]
+        {\Huge \textbf{Miroslav Krystýn}} \\[0.2cm]
+        {\Large \texttt{xkrystm00}}
+    \end{center}
+
+    \vfill
+    \begin{center}
+        Brno, \today
+    \end{center}
+\end{titlepage}
+
+% --- CONTENT ---
+
+\section{Úvod}
+Tato simulační studie se zabývá bezpečností dodávek zemního plynu v České republice z pohledu přepravní infrastruktury, podzemního skladování a dovozu zkapalněného zemního plynu (LNG). Evropa včetně České republiky drtivou většinu této suroviny netěží, a celý systém je proto založen na nezávislých přeshraničních vstupech a sezónním ukládání zásob.
+
+Cílem projektu bylo vytvořit diskrétní simulační model typu systému hromadné obsluhy (SHO) v jazyce C++ s využitím knihovny \texttt{SIMLIB}, zkalibrovat jej na veřejně dostupná data plynárenské soustavy ČR a experimentálně ověřit chování systému v krizových situacích. Konkrétně jsme zkoumali:
+\begin{itemize}
+    \item rozdílné následky výpadku hlavní dodávkové trasy v různých ročních obdobích,
+    \item jaká počáteční náplň podzemních zásobníků plynu (PZP) na začátku zimy postačuje a kdy se stává úzkým hrdlem maximální denní výkon vytláčení,
+    \item vliv počtu nezávislých vstupních bran při zachování stejné celkové kapacity,
+    \item srovnání plynulé potrubní dodávky a dávkové dodávky přes LNG terminál,
+    \item kolik dní region vydrží při současném výpadku dvou tras a která trasa je nenahraditelná.
+\end{itemize}
+Výsledkem práce je kvantitativně podložené doporučení, zda je pro bezpečnost dodávek výhodnější investovat do většího objemu zásobníků, do jejich vytlačovacího výkonu, nebo do další nezávislé vstupní brány.
+
+\section{Rozbor zkoumané problematiky}
+Řetězec přepravy, úpravy a skladování uhlovodíků zahrnuje u ropy i zemního plynu několik návazných technologických kroků. Surová ropa prochází po těžbě tzv. \textbf{stabilizací ropy}, při níž se odstraňují lehké těkavé složky (metan, etan, propan), aby nedocházelo ke ztrátám odparem a nebezpečnému přetlaku v nádržích. Následně putuje \textbf{ropovody} (pro ČR zejména západní větev TAL/IKL a historicky východní Družba) pomocí čerpacích stanic do rafinerií a hotové palivové produkty se rozvádějí \textbf{produktovody}.
+
+Zemní plyn vyžaduje před vstupem do přepravní sítě \textbf{odsíření} (odstranění $\text{H}_2\text{S}$ a $\text{CO}_2$) a \textbf{sušení} (odstranění vodní páry kvůli prevenci tvorby hydrátů a koroze potrubí). K sušení dochází opakovaně také po vytlačení plynu z podzemních ložisek. Přeprava na velké vzdálenosti probíhá vysokotlakými \textbf{plynovody} a \textbf{propojovacími plynovody} (interkonektory), kde tlakové ztráty vyrovnávají \textbf{kompresorové stanice}. Alternativou potrubí je dovoz \textbf{zkapalněného zemního plynu (LNG)} ochlazeného na cca $-162\,^\circ\text{C}$ námořními tankery do \textbf{LNG terminálu}, kde je kapalina uložena do vyrovnávacích nádrží a následně pomocí odpařovacích jednotek převedena zpět na plyn (\textbf{regasifikace}).
+
+\subsection{Roční rytmus a dvě omezení podzemních zásobníků}
+Spotřeba plynu v~ČR má výrazný sezónní cyklus daný vytápěním. Podle ročních zpráv Energetického regulačního úřadu (ERÚ)~\cite{eru2025} činila spotřeba ČR v roce 2024 celkem 6,77~mld.~m$^3$ (74,3~TWh) a v roce 2025 pak 7,21~mld.~m$^3$ (78,94~TWh), což odpovídá přepočtu $1\text{ mil. m}^3 \approx 10{,}95\text{ GWh}$. Zatímco letní denní minimum klesá k~70~GWh/den, v zimních mrazech spotřeba vyskakuje k~450--500~GWh/den (např. 500,7~GWh/den dne 9.~1.~2024 při $-9{,}6\,^\circ\text{C}$~\cite{eru2025}; historické maximum z~roku 2006 je 713,3~GWh/den).
+
+V létě se přebytek dovozu vtláčí do \textbf{podzemních zásobníků plynu (PZP)} a v~zimě se vytlačuje. Zásadní vlastností PZP jsou dvě odlišná omezení:
+\begin{enumerate}
+    \item \textbf{Pracovní objem:} celkové množství energie, které lze uskladnit (TWh).
+    \item \textbf{Maximální denní výkon vytláčení:} množství plynu, které lze ze zásobníku vytlačit za 24 hodin (GWh/den). Tento výkon není konstantní — s klesajícím naplněním klesá tlak v~ložisku a spolu s ním i dosažitelný těžební výkon.
+\end{enumerate}
+
+\subsection{Vstupní data pro Českou republiku}
+Přehled klíčových hodnot převzatých z veřejných zdrojů je uveden v tabulce~\ref{tab:data_cr}. Portál GIE AGSI+~\cite{agsi2026} eviduje pod ČR celkem 9 zásobníků o objemu 45,31~TWh (max. vytláčení 733,7~GWh/den), avšak zásobník Dolní Bojanovice (6,94~TWh) provozuje slovenské SPP Storage. Pro model čistě české soustavy proto používáme zbylých 8 zásobníků (Gas Storage CZ, MND Energy Storage, MND Gas Storage) s pracovním objemem \textbf{38,36~TWh}, max. vytláčením \textbf{638,1~GWh/den} a max. vtláčením \textbf{490,9~GWh/den}.
+
+\begin{table}[H]
+\centering
+\caption{Vstupní parametry plynárenské soustavy ČR použité pro kalibraci modelu.}
+\label{tab:data_cr}
+\begin{tabular}{lll}
+\toprule
+Parametr & Hodnota & Zdroj \\
+\midrule
+Roční spotřeba ČR (2024 / 2025) & 74,3 / 78,94 TWh & ERÚ~\cite{eru2025} \\
+Letní minimum / zimní maximum & $\approx 70$ / $500{,}7$ GWh/den & ERÚ~\cite{eru2025} \\
+Teplotní normál ČR (leden / červenec) & $-1{,}4\,^\circ\text{C}$ / $+18{,}3\,^\circ\text{C}$ & ČHMÚ~\cite{chmu_normaly} \\
+PZP ČR (8 zásobníků soustavy ČR) & 38,36 TWh; vytláčení 638 GWh/d & GIE AGSI+~\cite{agsi2026} \\
+Hraniční body (technické kapacity) & Brandov 2\,546; Lanžhot 1\,640 GWh/d & NET4GAS~\cite{net4gas2025} \\
+Pronajaté LNG kapacity ČEZ & Eemshaven 3 mld.; Stade 2 mld. m$^3$/rok & ČEZ~\cite{cez_lng2026} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Technické kapacity hraničních stanic NET4GAS~\cite{net4gas2025} jsou historicky naddimenzované kvůli mezinárodnímu tranzitu. V modelu proto pracujeme s \textbf{efektivně dostupnou dovozní kapacitou} (celkem 225~GWh/den $\approx 82{,}1$~TWh/rok) rozdělenou do tří nezávislých vstupních větví:
+\begin{itemize}
+    \item \textbf{VIP Brandov (105~GWh/den):} hlavní severozápadní potrubní trasa z Německa,
+    \item \textbf{LNG Eemshaven (75~GWh/den):} zkapalněný plyn přes plovoucí terminál v Nizozemsku ($\approx 27{,}4$~TWh/rok, cca 26 tankerů ročně po 1\,050~GWh),
+    \item \textbf{HPS Lanžhot / Waidhaus (45~GWh/den):} záložní jižní a západní potrubní propojení.
+\end{itemize}
+
+\section{Koncepce modelu}
+Model je implementován jako diskrétní simulace s modelovým časem ($1{,}0 = 1\text{ den}$, plynárenský rok 365 dní od 1.~dubna) v jazyce C++17 s knihovnou \texttt{SIMLIB}. Energetické toky jsou vyjádřeny v GWh/den a objemy v GWh.
+
+\subsection{Mapování na prvky knihovny SIMLIB}
+\begin{itemize}
+    \item \textbf{Obslužné zdroje (\texttt{Store}):} Kompresorové stanice na potrubních trasách, odpařovací jednotky LNG terminálu, sdílené kotviště LNG terminálu (1 kotviště sdílené českými i dalšími evropskými loděmi) a 8 těžebních jednotek PZP.
+    \item \textbf{Fronty:} Tankery čekající na uvolnění kotviště (vstupní fronta \texttt{Store}, měřená statistikou \texttt{Stat}) a nepokrytá denní poptávka rozdělená na \emph{objemový deficit} (PZP prázdný pod 1~\%) a \emph{výkonový deficit} (PZP obsahuje plyn, ale nestačí denní výkon vytláčení).
+    \item \textbf{Procesy a události (\texttt{Process}, \texttt{Event}):} Denní bilance (\texttt{DailyBalanceEvent}), nezávislé poruchy jednotlivých strojních jednotek (\texttt{UnitFailureProcess}), náhodné a scénářové výpadky celých tras a procesy připlouvání a vykládky LNG tankerů (\texttt{LNGTanker}, \texttt{BackgroundLNGTanker}).
+\end{itemize}
+
+\subsection{Spotřeba, tlaková křivka PZP a náhodné veličiny}
+Venkovní teplota vychází z měsíčních normálů ČHMÚ~\cite{chmu_normaly}, ke kterým se přičítá autoregresivní odchylka AR(1) se setrvačností $\phi = 0{,}75$ a šumem z $\text{Normal}(0;\,2{,}3\,^\circ\text{C})$, čímž vznikají realistické vícedenní mrazové vlny. Denní spotřeba je určena vztahem:
+$$D(T) = \big(80 + 17{,}1 \cdot \max(0,\, 15 - T)\big) \cdot \xi,$$
+kde $\xi \sim \text{Normal}(1{,}0;\,0{,}03)$ oříznuté odmítací metodou na $[0{,}85;\,1{,}15]$ zachycuje provozní kolísání.
+
+Dostupný denní výkon vytláčení PZP závisí na podílu provozuschopných čerpadel $r_{\text{pumps}}$ a na relativním naplnění zásobníku $f \in [0, 1]$:
+$$W_{\max}(f) = W_{\text{nom}} \cdot r_{\text{pumps}} \cdot \left(0{,}15 + 0{,}85 \cdot f^{0{,}75}\right).$$
+
+Veškerá pseudonáhodná čísla jsou generována výhradně funkcemi \texttt{SIMLIB} (\texttt{Normal}, \texttt{Exponential}, \texttt{Uniform}) s jednorázovým nastavením \texttt{RandomSeed} na začátku běhu:
+\begin{itemize}
+    \item doby mezi poruchami (MTBF) a doby oprav (MTTR) kompresorů, čerpadel, odpařovačů i tras: exponenciální rozdělení (\texttt{Exponential}) odpovídající Poissonovu toku poruch,
+    \item námořní zpoždění LNG tankerů: \texttt{Exponential} (nezáporná veličina zachycující i občasné delší zdržení v bouřích),
+    \item doba vykládky u kotviště: \texttt{Normal}(1,25;\,0,2) dne ošetřená odmítací metodou na minimum 0,5 dne (prevence záporné doby).
+\end{itemize}
+
+\subsection{Validace referenčního roku}
+Na obrázku~\ref{fig:rocni_rytmus} je průběh běžného plynárenského roku bez mimořádných výpadků. Model dosahuje roční spotřeby 75,2~TWh (v souladu s ERÚ 74,3--78,9~TWh), nulového deficitu a realistického letního plnění PZP (z 35~\% k 87~\%) a zimního vyprazdňování (k 48~\% na konci března).
+
+\begin{figure}[htb]
+    \centering
+    \includegraphics[width=0.84\textwidth]{plots/00_rocni_rytmus.png}
+    \caption{Validace ročního rytmu spotřeby, dovozu a náplně PZP ČR v referenčním roce (duben--březen).}
+    \label{fig:rocni_rytmus}
+\end{figure}
+
+\section{Provedené experimenty}
+Každý experimentální scénář byl vyhodnocen na základě 80 nezávislých replikací s nekorelovanými seedy generátoru SIMLIB.
+
+\subsection{Experiment 1: Výpadek hlavní trasy v různých ročních obdobích}
+Hlavní trasa VIP Brandov (105~GWh/den) byla vyřazena na 90 dní postupně na jaře, v~létě, na podzim a v~zimě (obr.~\ref{fig:exp1}). Jarní a letní výpadek způsobí průměrný deficit pouze 2,1--2,3~GWh (projeví se nepřímo poklesem minimální náplně PZP na konci zimy na cca 21~\% místo 35~\%), podzimní výpadek 6,0~GWh a zimní výpadek v lednu až březnu vede k deficitu 19,2~GWh — tedy téměř devítinásobnému dopadu oproti létu.
+
+\begin{figure}[htb]
+    \centering
+    \includegraphics[width=0.78\textwidth]{plots/01_vypadek_podle_sezony.png}
+    \caption{Dopad 90denního výpadku hlavní trasy VIP Brandov podle ročního období.}
+    \label{fig:exp1}
+\end{figure}
+
+\subsection{Experiment 2: Počáteční náplň PZP vs. limit vytlačování}
+Pro zimní období (1.~října -- 31.~března) se 45denním lednovým výpadkem Brandova a 14denní mrazovou vlnou ($-10\,^\circ\text{C}$ navíc) jsme testovali počáteční náplň PZP od 20~\% do 95~\% (obr.~\ref{fig:exp2}). Při reálném vytlačovacím výkonu ČR (638~GWh/den) mizí \emph{objemový deficit} od 65~\% naplnění, avšak i při 80--95~\% naplnění stále dochází k 2,4--7,3 dnům \emph{výkonového deficitu}, ačkoliv v zásobníku zůstává 23--38~\% plynu. Při polovičním výkonu vytláčení (320~GWh/den) nastává i při 95~\% naplnění téměř 29 dní výkonového deficitu (2\,961~GWh), zatímco 45~\% zásob zůstane v zemi nevyužito.
+
+\begin{figure}[htb]
+    \centering
+    \includegraphics[width=0.94\textwidth]{plots/02_napln_vs_vykon_pzp.png}
+    \caption{Objemový a výkonový deficit v závislosti na počáteční náplni PZP pro reálný a poloviční výkon vytláčení.}
+    \label{fig:exp2}
+\end{figure}
+
+\subsection{Experiment 3: Počet nezávislých vstupních bran}
+Při zachování konstantní celkové kapacity 225~GWh/den byl měněn počet nezávislých bran $N \in \{1, 2, 3, 4, 5, 6\}$ za přítomnosti náhodných výpadků tras ($\text{MTBF} = 120$~dní, $\text{MTTR} = 21$~dní; obr.~\ref{fig:exp3}). Při jediné bráně dosahuje roční deficit 1\,426~GWh (14,2 dne), při dvou branách klesá na 505~GWh a při 5--6 branách až na 312, resp. 217~GWh.
+
+\begin{figure}[htb]
+    \centering
+    \includegraphics[width=0.76\textwidth]{plots/03_pocet_vstupnich_bran.png}
+    \caption{Vliv počtu nezávislých vstupních bran při zachování stejné celkové kapacity 225 GWh/den.}
+    \label{fig:exp3}
+\end{figure}
+
+\subsection{Experiment 4: Porovnání potrubní dodávky a LNG}
+Porovnali jsme větev o stejné průměrné kapacitě 75~GWh/den provozovanou jako potrubí oproti LNG terminálu při 75denním zimním výpadku Brandova (obr.~\ref{fig:exp4}). Plynulé potrubí má nejnižší deficit (155,9~GWh), standardní LNG s vyrovnávací nádrží 2\,500~GWh je srovnatelné (167,2~GWh; při silných bouřích se zpožděním 6 dní 175,4~GWh). Pokud se však zmenší vyrovnávací nádrž terminálu na 1\,300~GWh, deficit vyskočí na 239,5~GWh (+54~\%), protože terminál při zpoždění tankerů vyčerpá zásobu.
+
+\begin{figure}[htb]
+    \centering
+    \includegraphics[width=0.78\textwidth]{plots/04_potrubi_vs_lng.png}
+    \caption{Porovnání potrubní dodávky a LNG terminálu při zimním stresu.}
+    \label{fig:exp4}
+\end{figure}
+
+\subsection{Experiment 5: Současný výpadek dvou tras}
+Od 1.~ledna (počáteční náplň PZP 70~\%) byly současně vyřazeny vždy dvě ze tří tras (tab.~\ref{tab:exp5}, obr.~\ref{fig:exp5}). Při nejhorší kombinaci Brandov + LNG (zbývá pouze Lanžhot 45~GWh/den) vydrží ČR bez deficitu průměrně \textbf{38,0 dne}. Zůstane-li naopak v provozu samotný Brandov, region vydrží 77,7 dne z 90denní zimy. Nenahraditelnou páteřní trasou je tedy \textbf{VIP Brandov}.
+
+\begin{table}[H]
+\centering
+\caption{Výdrž ČR bez deficitu při současném výpadku dvou tras od 1. ledna (PZP 70 \%).}
+\label{tab:exp5}
+\begin{tabular}{lccc}
+\toprule
+Scénář výpadku & Výdrž [dny] & Deficit [GWh] & Deficitní dny \\
+\midrule
+Brandov + LNG (zbývá Lanžhot 45 GWh/d) & 38,0 & 383,1 & 11,4 \\
+Brandov + Lanžhot (zbývá LNG 75 GWh/d) & 59,1 & 67,2 & 2,6 \\
+LNG + Lanžhot (zbývá Brandov 105 GWh/d) & 77,7 & 9,1 & 0,4 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htb]
+    \centering
+    \includegraphics[width=0.78\textwidth]{plots/05_vypadek_dvou_tras.png}
+    \caption{Výdrž ČR bez deficitu při současném výpadku dvou tras od 1. ledna.}
+    \label{fig:exp5}
+\end{figure}
+
+\subsection{Experiment 6: Srovnání investičních variant}
+V zátěžovém scénáři (90denní zimní výpadek Brandova, 14denní mráz $-10\,^\circ\text{C}$ a náhodné výpadky) byly porovnány tři investiční strategie (obr.~\ref{fig:exp6}):
+\begin{itemize}
+    \item \textbf{Současný stav~ČR:} deficit 1\,725~GWh (23,7 dne),
+    \item \textbf{Investice A (+30~\% objem PZP):} deficit 1\,256~GWh ($-27\,\%$; zmizí objemový deficit, ale 19,2 dne výkonového zůstává),
+    \item \textbf{Investice B (+30~\% vytlačovací výkon PZP):} deficit 1\,149~GWh ($-33\,\%$; zkrácení deficitu na 14,3 dne),
+    \item \textbf{Investice C (nová 4. nezávislá brána +60~GWh/den):} deficit \textbf{21,5~GWh} (\textbf{$-98{,}8\,\%$}, jen 0,5 dne a min. PZP zůstává na 34,3~\%).
+\end{itemize}
+
+\begin{figure}[htb]
+    \centering
+    \includegraphics[width=0.78\textwidth]{plots/06_investicni_doporuceni.png}
+    \caption{Srovnání efektivity investic do objemu PZP, výkonu vytláčení a nové vstupní brány.}
+    \label{fig:exp6}
+\end{figure}
+
+\section{Závěr studie}
+Simulační studie na datech České republiky potvrdila, že bezpečnost dodávek plynu není dána velikostí zásob, ale rychlostí jejich vytláčení a počtem na sobě nezávislých vstupních bran.
+
+Hlavní poznatky lze shrnout takto:
+\begin{enumerate}
+    \item Zimní výpadek hlavní dodávkové trasy způsobuje zhruba devítinásobně vyšší deficit než letní výpadek stejné délky.
+    \item Při naplnění PZP nad 65--80~\% na začátku zimy přestává být problémem celkový objem zásob, ale v mrazivých dnech limituje dodávku maximální denní vytlačovací výkon klesající s tlakem v ložisku.
+    \item Při současném výpadku dvou tras (Brandov + LNG) od 1.~ledna vydrží ČR bez deficitu přibližně 38 dní. Nenahraditelnou trasou soustavy je \textbf{VIP Brandov}.
+    \item LNG terminál dokáže spolehlivě nahradit potrubní dodávku pouze tehdy, pokud disponuje dostatečnou kapacitou vyrovnávacích nádrží pro pokrytí zpoždění tankerů.
+\end{enumerate}
+
+\textbf{Doporučení:} Nejvyšší návratnost z hlediska bezpečnosti dodávek přináší investice do \textbf{další nezávislé vstupní brány} (např. posílení propojení s Polskem), která v krizové zimě snižuje deficit o 98,8~\%. Pokud se investuje do podzemních zásobníků, má jednoznačně přednost navýšení \textbf{vytlačovacího výkonu} před rozšiřováním samotného skladovacího objemu.
+
+\FloatBarrier
+\bibliographystyle{plain}
+\bibliography{reference}
+
+\end{document}

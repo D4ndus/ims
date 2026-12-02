@@ -1,0 +1,49 @@
+# IMS Projekt T9: Přeprava, úprava a skladování ropy a zemního plynu
+
+Diskrétní simulační model zásobování České republiky zemním plynem (systém hromadné obsluhy) implementovaný v jazyce C++17 s knihovnou **SIMLIB**.
+
+## Požadavky
+- Překladač `g++` (podpora C++17), `make`
+- Nainstalovaná knihovna **SIMLIB** (`simlib.h`, `-lsimlib`)
+- Pro vyhodnocení experimentů a generování grafů (volitelné, mimo samotný model): `python3`, `pandas`, `matplotlib`
+
+## Struktura adresáře
+- `src/model.cpp` – zdrojový kód simulačního modelu (C++17 + SIMLIB)
+- `Makefile` – překlad a spouštění simulace
+- `scripts/run_experiments.py` – spouštění série experimentů a tvorba grafů
+- `results/` – CSV výstupy experimentů a vygenerované grafy (`results/plots/`)
+- `docs/` – přehled vstupních dat (`analyza_a_data.md`) a citací (`reference.bib`)
+
+## Překlad a spuštění
+
+Překlad simulačního modelu:
+```bash
+make
+```
+
+Spuštění jednoho základního běhu (plynárenský rok ČR 1. 4. – 31. 3.) s uložením denního průběhu do `results/baseline_trace.csv`:
+```bash
+make run
+```
+
+Spuštění všech 6 experimentů (80 replikací na scénář) a vygenerování grafů do `results/plots/`:
+```bash
+make experiments
+```
+
+Úklid přeložených souborů a výstupů:
+```bash
+make clean
+```
+
+## Vybrané přepínače binárky `./gas_sim`
+- `--seed <N>` – počáteční seed generátoru SIMLIB (nastavuje se jednou na startu běhu)
+- `--days <D>` – délka simulace ve dnech (výchozí `365`)
+- `--start-day <D>` – počáteční den plynárenského roku (`0` = 1. dubna, `183` = 1. října, `275` = 1. ledna)
+- `--pzp-cap <GWh>`, `--pzp-init <0..1>`, `--pzp-withd <GWh/d>` – parametry podzemních zásobníků plynu
+- `--mode <cz|gates>`, `--num-gates <N>`, `--total-cap <GWh/d>` – konfigurace vstupních bran
+- `--outage1 <trasa> <start> <trvani>`, `--outage2 <trasa> <start> <trvani>` – plánované výpadky tras (`0` = Brandov, `1` = LNG, `2` = Lanžhot)
+- `--lng-as-pipeline`, `--lng-delay <dny>`, `--lng-tank <GWh>` – nastavení LNG větve
+- `--frost <start> <trvani> <delta_C>` – vložení mrazové vlny
+- `--trace <soubor.csv>` – export denního průběhu stavových veličin
+- `--csv` – jednořádkový souhrnný CSV výstup pro dávkové zpracování
