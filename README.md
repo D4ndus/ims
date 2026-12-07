@@ -2,50 +2,56 @@
 
 **Autoři:** Daniel Čapka (`xcapkad00`), Miroslav Krystýn (`xkrystm00`)
 
-Diskrétní simulační model zásobování České republiky zemním plynem v jazyce C++17 s knihovnou **SIMLIB**.
+Diskrétní simulační model zásobování České republiky zemním plynem implementovaný v jazyce C++17 s knihovnou **SIMLIB**.
+
+## Obsah archivu
+- `src/model.cpp` – komentovaný zdrojový kód simulačního modelu (C++17 + SIMLIB)
+- `Makefile` – překlad, spuštění základního běhu a úklid
+- `README.md` – stručný návod k překladu a spuštění
+- `results/*.csv` – data z referenčního běhu a provedených experimentů
+- `studie.pdf` (příp. `dokumentace.pdf`) – simulační studie ve formátu PDF
 
 ## Požadavky
-- `g++` (C++17), `make`, `zip`
-- knihovna **SIMLIB** (`simlib.h`, `-lsimlib`)
-- pro dávkové spuštění experimentů: `python3` (čistá standardní knihovna pro `--no-plots`)
-- pro vykreslení grafů (volitelné, mimo samotný model): `matplotlib`
-
-## Struktura projektu
-- `src/model.cpp` – zdrojový kód simulačního modelu (C++17 + SIMLIB, bez diakritiky)
-- `Makefile` – překlad, spuštění základního běhu, experimentů a vytvoření archivu
-- `scripts/run_experiments.py` – spouštění experimentů (výchozích 500 replikací na scénář) a generování grafů (PDF + PNG)
-- `scripts/generate_diagrams.py` – generování blokového schématu a Petriho sítě v `matplotlib` (PDF + PNG)
-- `results/` – CSV výstupy experimentů, souhrnné tabulky (`summary_tables.txt`), grafy a diagramy (`results/plots/`)
-- `docs/` – zdrojové soubory studie (`main.tex`, `reference.bib`) a upravitelné diagramy v draw.io (`docs/diagrams/*.drawio`)
-- `studie.pdf` (příp. `dokumentace.pdf`) – přeložená simulační studie ve formátu PDF
+- Překladač `g++` s podporou C++17, `make`
+- Nainstalovaná knihovna **SIMLIB** (`simlib.h`, `-lsimlib`)
 
 ## Překlad a spuštění
 
 ```bash
-make              # překlad ./gas_sim
-make run          # jeden základní běh (1. 4. – 31. 3.) -> results/baseline_trace.csv
-make experiments  # všechny experimenty (500 replikací) + grafy PDF/PNG
-make plots        # pouze překreslení grafů z již uložených CSV
-make zip          # zabalení odevzdávacího archivu 09_xcapkad00_xkrystm00.zip
-make clean        # odstraní binárku a archiv (výsledky v results/ ponechá)
-make clean-results # odstraní vygenerované CSV a grafy
+make        # překlad binárky ./gas_sim
+make run    # spuštění referenčního plynárenského roku (1. 4. – 31. 3.)
+make clean  # odstranění přeložené binárky
 ```
 
-Pokud na cílovém serveru chybí `matplotlib`, lze vygenerovat pouze CSV:
+## Příklady spuštění vybraných scénářů
+
+Úplný přehled přepínačů vypíše `./gas_sim --help`.
+
 ```bash
-python3 scripts/run_experiments.py --no-plots
-```
+# Referenční běh s výpisem statistik SIMLIB a uložením denního průběhu
+./gas_sim --seed 42 --simlib-stats --trace results/baseline_trace.csv
 
-## Vybrané přepínače `./gas_sim`
-Úplný seznam vypíše `./gas_sim --help`. Hlavní přepínače:
-- `--seed <N>` – počáteční seed generátoru SIMLIB (nastaven jednou na startu běhu)
-- `--days <D>`, `--start-day <D>` – délka simulace a počáteční den (`0` = 1. 4., `183` = 1. 10., `275` = 1. 1.)
-- `--cap-nw`, `--cap-lng`, `--cap-se`, `--extra-gate` – denní kapacity koridorů v režimu `cz` [GWh/d]
-- `--mode <cz|gates>`, `--num-gates <N>`, `--total-cap <GWh/d>` – konfigurace vstupních bran
-- `--pzp-cap <GWh>`, `--pzp-init <0..1>`, `--pzp-init-gwh <GWh>`, `--pzp-withd <GWh/d>` – parametry PZP
-- `--pzp-curve <base> <exp>`, `--no-pressure-curve` – tlaková křivka vytláčení PZP
-- `--lng-as-pipeline`, `--lng-delay <dny>`, `--lng-tank <GWh>` – nastavení LNG koridoru
-- `--outage1 <r> <t0> <dur>`, `--outage2 <r> <t0> <dur>` – plánované výpadky (`0` = SZ, `1` = LNG, `2` = JV/J)
-- `--random-outages`, `--route-mtbf <dny>`, `--route-mttr <dny>` – zátěžové náhodné výpadky koridorů
-- `--frost <t0> <dur> <dT>` – mrazová vlna (`dT < 0`)
-- `--trace <soubor.csv>`, `--csv`, `--simlib-stats` – formát výstupu
+# Experiment 1: 90denní zimní výpadek SZ koridoru (od 1. 1.)
+./gas_sim --seed 42 --outage1 0 275 90
+
+# Experiment 2: zimní okno od 1. 10., 80 % PZP, 45d výpadek + 14d mráz (-10 C)
+./gas_sim --seed 42 --start-day 183 --days 182 --pzp-init 0.80 \
+          --outage1 0 92 45 --frost 95 14 -10.0
+
+# Experiment 3: 4 nezávislé brány (celkem 225 GWh/d) při náhodných výpadcích
+./gas_sim --seed 42 --mode gates --total-cap 225 --num-gates 4 \
+          --random-outages --route-mtbf 120 --route-mttr 21
+
+# Experiment 4: LNG FSRU (1 280 GWh) v bouřích (zpoždění 6 dní)
+./gas_sim --seed 42 --outage1 0 250 75 --frost 275 10 -8.0 \
+          --lng-tank 1280 --lng-delay 6.0
+
+# Experiment 5: současný výpadek SZ + LNG od 1. 1. (90 dní, PZP 70 %)
+./gas_sim --seed 42 --start-day 275 --days 90 --pzp-init 0.70 \
+          --outage1 0 0 90 --outage2 1 0 90
+
+# Experiment 6: varianta C1 (4. nezávislá brána při stejných 225 GWh/d)
+./gas_sim --seed 42 --cap-nw 75 --cap-lng 60 --cap-se 45 --extra-gate 45 \
+          --pzp-init-gwh 13426 --outage1 0 250 90 --frost 275 14 -10.0 \
+          --random-outages --route-mtbf 180 --route-mttr 14
+```
