@@ -33,7 +33,7 @@ Spuštění všech 6 experimentů (80 replikací na scénář) a vygenerování 
 make experiments
 ```
 
-Vytvoření odevzdávacího archivu `xcapkad00_xkrystm00.zip` (včetně `dokumentace.pdf`):
+Vytvoření odevzdávacího archivu `09_xcapkad00_xkrystm00.zip` (včetně `dokumentace.pdf`):
 ```bash
 make zip
 ```

@@ -4,7 +4,7 @@ LDFLAGS = -lsimlib -lm
 
 TARGET = gas_sim
 SRC = src/model.cpp
-ARCHIVE = xcapkad00_xkrystm00.zip
+ARCHIVE = 09_xcapkad00_xkrystm00.zip
 DOC = dokumentace.pdf
 
 .PHONY: all run experiments zip clean
