@@ -78,11 +78,11 @@
 
 Česká republika pokryje vlastní těžbou jen zhruba 1,5 až 2~\% roční spotřeby zemního plynu~\cite{eru2024,eru2025}. Zbytek přitéká přeshraničními trasami a sezónní výkyvy mezi létem a zimou vyrovnávají podzemní zásobníky plynu (PZP). Stav zásob se většinou hodnotí jedním číslem, tedy procentem naplnění před zimou. V~provozu ale zásobník omezují dvě různé veličiny: celkový pracovní objem a maximální denní výkon vytláčení, který s~ubývajícím tlakem v~ložisku klesá.
 
-V~této studii hledáme odpovědi na tři otázky. Od jakého podzimního naplnění PZP přestává rozhodovat celkový objem zásob a úzkým hrdlem se stává denní výkon vytláčení? Jak dlouho česká soustava vydrží souběžný výpadek dvou dodávkových koridorů? A jak v~krizové zimě pomohou investice do objemu PZP, výkonu vytláčení nebo nové vstupní brány?
+Základní otázka této studie proto zní: Od jakého podzimního naplnění PZP přestává rozhodovat celkový objem zásob a úzkým hrdlem se stává denní výkon vytláčení, jak dlouho česká soustava zvládne souběžný výpadek dvou dodávkových koridorů a jak účinné jsou v~krizové zimě investice do objemu PZP, výkonu vytláčení a nové vstupní brány?
 
-Sestavili jsme diskrétní simulační model plynárenské soustavy ČR v~jazyce C++17 s~knihovnou \texttt{SIMLIB}. Model počítá denní bilanci a zahrnuje poruchy strojních jednotek, výpadky tras a vykládku LNG tankerů. Zkalibrovali jsme ho na veřejná data z~let 2024 až 2026 a každý scénář vyhodnotili z~500 nezávislých replikací s~95\% intervaly spolehlivosti. Správnost implementace jsme ověřili kontrolou zachování energie v~PZP i~v~nádrži LNG terminálu; chyba byla ve všech bězích pod $10^{-10}$~GWh.
+Sestavili jsme diskrétní simulační model plynárenské soustavy ČR v~jazyce C++17 s~knihovnou \texttt{SIMLIB}. Model počítá denní bilanci a zahrnuje poruchy strojních jednotek, výpadky tras a vykládku LNG tankerů. Zkalibrovali jsme ho na veřejná data z~let 2024 až 2026 a každý scénář vyhodnotili z~5\,000 nezávislých replikací s~95\% intervaly spolehlivosti. Správnost implementace jsme ověřili kontrolou zachování energie v~PZP i~v~nádrži LNG terminálu; chyba byla ve všech bězích pod $10^{-10}$~GWh.
 
-Při 45denním lednovém výpadku hlavního koridoru a dvoutýdenním mrazu mizí objemový deficit mezi 65 a 80~\% náplně k~1.~říjnu, kratší výkonové deficity však zůstávají i~při 95~\%. Při ztrátě dvou ze tří koridorů od 1.~ledna (70~\% náplň PZP) nastává první deficit v~nejhorší kombinaci v~průměru po 59,9~dnech (v~84,8~\% simulovaných zim). Samotné zvětšení objemu PZP bez dodatečného plynu situaci kvůli nižšímu relativnímu tlaku mírně zhorší. Posílení vytlačovacího výkonu sníží pravděpodobnost deficitu z~88,6~\% na 42,4~\%, zatímco největší celkový pokles deficitu přináší čtvrtý nezávislý koridor.
+Při 45denním lednovém výpadku hlavního koridoru a dvoutýdenním mrazu mizí objemový deficit mezi 65 a 80~\% náplně k~1.~říjnu, kratší výkonové deficity však zůstávají i~při 95~\%. Při ztrátě dvou ze tří koridorů od 1.~ledna (70~\% náplň PZP) nastává první deficit v~nejhorší kombinaci v~průměru po 59,1~dnech (v~85,6~\% simulovaných zim). Samotné zvětšení objemu PZP bez dodatečného plynu situaci kvůli nižšímu relativnímu tlaku mírně zhorší. Posílení vytlačovacího výkonu sníží pravděpodobnost deficitu z~86,4~\% na 42,7~\%, zatímco největší celkový pokles deficitu přináší čtvrtý nezávislý koridor.
 
 \subsection{Zdroje faktů}
 
@@ -231,13 +231,13 @@ Ropný řetězec zůstává jen v~teoretickém rozboru, protože ropa nemá zimn
 
 \subsection{Verifikace, kalibrace a validace}
 
-U~každého běhu jsme kontrolovali tři bilanční rovnice: zachování energie v~PZP, v~LNG nádrži a shodu součtu dodávek koridorů s~využitým dovozem. Napříč více než 17~tisíci simulací byla numerická odchylka zanedbatelná (u~základního běhu $1{,}46 \times 10^{-11}$~GWh). Kód jsme přeložili s~příznaky \texttt{-Wall -Wextra} na serveru \texttt{merlin.fit.vutbr.cz} bez jediného varování.
+U~každého běhu jsme kontrolovali tři bilanční rovnice: zachování energie v~PZP, v~LNG nádrži a shodu součtu dodávek koridorů s~využitým dovozem. Napříč 200~tisíci simulacemi byla numerická odchylka zanedbatelná (u~základního běhu $1{,}46 \times 10^{-11}$~GWh). Kód jsme přeložili s~příznaky \texttt{-Wall -Wextra} na serveru \texttt{merlin.fit.vutbr.cz} bez jediného varování.
 
-Celková efektivní dovozní kapacita v~běžném roce není přímo měřeným údajem, proto jsme ji ověřili kalibrací (tabulka~\ref{tab:kalibrace}). Při 200~GWh/den zásobníky během roku trvale chudnou z~35~\% na 23,0~\%. Při dřívějším odhadu 270~GWh/den naopak v~létě narážejí na 100~\%, přesměruje se 3\,639~GWh LNG a na konci března zůstávají nereálně na 77,7~\%. Hodnota 225~GWh/den drží roční cyklus vyrovnaný: z~35~\% v~dubnu vystoupá průměrné maximum k~85,7~\% na podzim a po zimě klesne na 46,2~\%, což nechává rezervu pro chladnější rok. Průměrná roční spotřeba z~500 běhů vychází 76,06~TWh, přesně mezi skutečnými údaji ERÚ za roky 2024 (73,81~TWh) a 2025 (78,94~TWh).
+Celková efektivní dovozní kapacita v~běžném roce není přímo měřeným údajem, proto jsme ji ověřili kalibrací (tabulka~\ref{tab:kalibrace}). Při 200~GWh/den zásobníky během roku trvale chudnou z~35~\% na 23,0~\%. Při dřívějším odhadu 270~GWh/den naopak v~létě narážejí na 100~\%, přesměruje se 3\,657~GWh LNG a na konci března zůstávají nereálně na 77,7~\%. Hodnota 225~GWh/den drží roční cyklus vyrovnaný: z~35~\% v~dubnu vystoupá průměrné maximum k~85,7~\% na podzim a po zimě klesne na 46,3~\%, což nechává rezervu pro chladnější rok. Průměrná roční spotřeba z~5\,000 běhů vychází 76,03~TWh, přesně mezi skutečnými údaji ERÚ za roky 2024 (73,81~TWh) a 2025 (78,94~TWh).
 
 \begin{table}[htb]
 \centering
-\caption{Kalibrace celkové efektivní dovozní kapacity (500 replikací, počáteční náplň PZP 35~\%).}
+\caption{Kalibrace celkové efektivní dovozní kapacity (5\,000 replikací, počáteční náplň PZP 35~\%).}
 \label{tab:kalibrace}
 \small
 \setlength{\tabcolsep}{6pt}
@@ -247,9 +247,9 @@ Celková efektivní dovozní kapacita v~běžném roce není přímo měřeným 
 Dovozní kapacita & Spotřeba & Min. PZP & Max. PZP & Konec PZP & Přesm. LNG \\
 (SZ / LNG / JV) & [TWh] & [\%] & [\%] & [\%] & [GWh] \\
 \midrule
-200~GWh/d (95/65/40)  & 76,06 & 22,8 & 72,7  & 23,0 & 502 \\
-225~GWh/d (105/75/45) & 76,06 & 34,2 & 85,7  & 46,2 & 550 \\
-270~GWh/d (120/90/60) & 76,06 & 34,8 & 100,0 & 77,7 & 3\,639 \\
+200~GWh/d (95/65/40)  & 76,03 & 22,8 & 72,8  & 23,0 & 512 \\
+225~GWh/d (105/75/45) & 76,03 & 34,1 & 85,7  & 46,3 & 547 \\
+270~GWh/d (120/90/60) & 76,03 & 34,8 & 100,0 & 77,7 & 3\,657 \\
 \bottomrule
 \end{tabular}
 \end{fittable}
@@ -267,13 +267,13 @@ V~ukázkovém běhu se seedem 42 (obrázek~\ref{fig:rocni_rytmus}) je zima o~ně
 % --- 4. EXPERIMENTY ---
 \section{Provedené experimenty}
 
-Prostý roční součet dovozu a spotřeby pro odhad krizí nestačí, protože deficity vznikají souběhem mrazových vln, nelineárního poklesu tlaku v~PZP, poruch kompresorů a zdržení LNG tankerů. Každý scénář jsme spustili v~500 replikacích se sdílenými řadami počasí (CRN). Rozdělení ročních deficitů bývá silně zešikmené s~velkým podílem nulových let, proto vedle průměru a 95\% intervalu spolehlivosti (CI) uvádíme i~pravděpodobnost deficitu $P(D>0)$, medián a 95.~percentil ($P_{95}$).
+Prostý roční součet dovozu a spotřeby pro odhad krizí nestačí, protože deficity vznikají souběhem mrazových vln, nelineárního poklesu tlaku v~PZP, poruch kompresorů a zdržení LNG tankerů. Každý scénář jsme spustili v~5\,000 replikacích se sdílenými řadami počasí (CRN). Rozdělení ročních deficitů bývá silně zešikmené s~velkým podílem nulových let, proto vedle průměru a 95\% intervalu spolehlivosti (CI) uvádíme i~pravděpodobnost deficitu $P(D>0)$, medián a 95.~percentil ($P_{95}$).
 
 \subsection{Experiment 1: Výpadek hlavního koridoru podle ročního období}
 
 V~prvním experimentu vyřazujeme hlavní severozápadní koridor (105~GWh/den) na 90~dní postupně na jaře (dny 10 až 100), v~létě (95 až 185), na podzim (185 až 275) a v~zimě (275 až 365). Simulace pokrývá celý rok s~počáteční náplní PZP 35~\%.
 
-S~tlakovou křivkou odpovídající PZP Uhřice zvládá soustava izolovaný 90denní výpadek za běžného počasí téměř bez omezení odběratelů (tabulka~\ref{tab:exp1}, obrázek~\ref{fig:exp1}). Jarní i~letní výpadek způsobí deficit jen v~0,4~\% let (průměr 0,05~GWh), podzimní v~1,2~\% let (0,24~GWh) a zimní v~6,0~\% let (průměr $1{,}27 \pm 0{,}66$~GWh, $P_{95} = 3{,}0$~GWh).
+S~tlakovou křivkou odpovídající PZP Uhřice zvládá soustava izolovaný 90denní výpadek za běžného počasí téměř bez omezení odběratelů (tabulka~\ref{tab:exp1}, obrázek~\ref{fig:exp1}). Jarní i~letní výpadek způsobí deficit jen v~0,5~\% let (průměr 0,64 a 0,68~GWh), podzimní v~1,1~\% let (0,83~GWh) a zimní v~4,8~\% let (průměr $2{,}28 \pm 0{,}77$~GWh, $P_{95} = 0{,}0$~GWh).
 
 \begin{table}[htb]
 \centering
@@ -287,17 +287,17 @@ S~tlakovou křivkou odpovídající PZP Uhřice zvládá soustava izolovaný 90d
 Scénář & $P(D>0)$ & Deficit (95\% CI) & $P_{95}$ & Max. PZP & Konec PZP \\
  & [\%] & [GWh] & [GWh] & [\%] & [\%] \\
 \midrule
-Bez výpadku               & 0,0 & $0{,}00 \pm 0{,}00$ & 0,0 & 85,7 & 46,2 \\
-Jaro (duben až červen)    & 0,4 & $0{,}05 \pm 0{,}07$ & 0,0 & 61,6 & 22,1 \\
-Léto (červenec až září)   & 0,4 & $0{,}05 \pm 0{,}07$ & 0,0 & 62,2 & 22,1 \\
-Podzim (říjen až prosinec)& 1,2 & $0{,}24 \pm 0{,}24$ & 0,0 & 83,3 & 22,1 \\
-Zima (leden až březen)    & 6,0 & $1{,}27 \pm 0{,}66$ & 3,0 & 85,7 & 22,1 \\
+Bez výpadku               & 0,0 & $0{,}00 \pm 0{,}00$ & 0,0 & 85,7 & 46,3 \\
+Jaro (duben až červen)    & 0,5 & $0{,}64 \pm 0{,}61$ & 0,0 & 61,6 & 22,2 \\
+Léto (červenec až září)   & 0,5 & $0{,}68 \pm 0{,}64$ & 0,0 & 62,2 & 22,2 \\
+Podzim (říjen až prosinec)& 1,1 & $0{,}83 \pm 0{,}64$ & 0,0 & 83,3 & 22,2 \\
+Zima (leden až březen)    & 4,8 & $2{,}28 \pm 0{,}77$ & 0,0 & 85,7 & 22,2 \\
 \bottomrule
 \end{tabular}
 \end{fittable}
 \end{table}
 
-Konečná náplň PZP k~31.~březnu klesá ve všech čtyřech případech stejně, ze 46,2~\% na 22,1~\% (úbytek $\approx 9{,}2$~TWh). Protože zásobník v~referenčním roce v~létě nenarazil na 100~\%, ztráta 90~dní dovozu kdykoliv během roku ubere z~celkové bilance stejný objem plynu. Rozdíl mezi létem a zimou je čistě výkonový: v~zimě chybí 105~GWh/den přímo během mrazů, takže PZP musí vytlačovat rychleji a v~6~\% let krátce narazí na horní mez $W_{\max}(f)$. Absolutní deficity ale zůstávají velmi nízké (pod 0,002~\% roční spotřeby), a proto nemá smysl tvořit z~podílu tak malých čísel zavádějící násobky. V~dalším experimentu k~výpadku přidáváme silnou mrazovou vlnu.
+Konečná náplň PZP k~31.~březnu klesá ve všech čtyřech případech stejně, ze 46,3~\% na 22,2~\% (úbytek $\approx 9{,}2$~TWh). Protože zásobník v~referenčním roce v~létě nenarazil na 100~\%, ztráta 90~dní dovozu kdykoliv během roku ubere z~celkové bilance stejný objem plynu. Rozdíl mezi létem a zimou je čistě výkonový: v~zimě chybí 105~GWh/den přímo během mrazů, takže PZP musí vytlačovat rychleji a v~4,8~\% let krátce narazí na horní mez $W_{\max}(f)$. Absolutní deficity ale zůstávají velmi nízké (pod 0,003~\% roční spotřeby), a proto nemá smysl tvořit z~podílu tak malých čísel zavádějící násobky. V~dalším experimentu k~výpadku přidáváme silnou mrazovou vlnu.
 
 \begin{figure}[htb]
     \centering
@@ -310,7 +310,7 @@ Konečná náplň PZP k~31.~březnu klesá ve všech čtyřech případech stejn
 
 Zde simulujeme samotnou zimu od 1.~října do 31.~března (182~dní) se 45denním výpadkem SZ koridoru od 1.~ledna a 14denní mrazovou vlnou s~poklesem teploty o~$10\,^\circ\text{C}$ pod normál od 4.~ledna. Počáteční náplň PZP měníme od 20~\% do 95~\%, a to jednou pro reálný těžební výkon ČR (638,1~GWh/den) a podruhé pro poloviční výkon (320,0~GWh/den).
 
-Při reálném výkonu 638,1~GWh/den klesá objemový deficit ze 70,5~dne (při 20~\% náplni) na 0,16~dne při 65~\% a na přesnou nulu od 80~\% (tabulka~\ref{tab:exp2}, obrázek~\ref{fig:exp2}). Přesto i~při 80~\% naplnění nastává výkonový deficit téměř v~polovině zim (48,8~\%, průměr 1,22~dne, 42,2~GWh) a při 95~\% stále v~21,8~\% zim (0,38~dne, 11,2~GWh), ačkoliv na konci zimy zbývá v~ložisku 39,8~\% plynu. Při omezeném výkonu 320~GWh/den mizí objemový deficit už při 50~\% naplnění, ale výkonový deficit zůstává velký v~celém rozsahu: i~při 95\% plném zásobníku chybí plyn v~průměru 24,3~dne (2\,252~GWh), zatímco 45,6~\% zásob zůstane v~zemi.
+Při reálném výkonu 638,1~GWh/den klesá objemový deficit ze 70,4~dne (při 20~\% náplni) na 0,24~dne při 65~\% a na přesnou nulu od 80~\% (tabulka~\ref{tab:exp2}, obrázek~\ref{fig:exp2}). Přesto i~při 80~\% naplnění nastává výkonový deficit téměř v~polovině zim (47,5~\%, průměr 1,28~dne, 44,4~GWh) a při 95~\% stále v~20,5~\% zim (0,38~dne, 11,8~GWh), ačkoliv v~ložisku zůstává minimálně 39,8~\% plynu. Při omezeném výkonu 320~GWh/den mizí objemový deficit už při 50~\% naplnění, ale výkonový deficit zůstává velký v~celém rozsahu: i~při 95\% plném zásobníku chybí plyn v~průměru 24,0~dne (2\,241~GWh), zatímco 45,6~\% zásob zůstane v~zemi.
 
 \begin{table}[htb]
 \centering
@@ -325,12 +325,12 @@ Náplň & \multicolumn{3}{c}{Reálný výkon (638,1~GWh/d)} & \multicolumn{3}{c}
 \cmidrule(lr){2-4}\cmidrule(lr){5-7}
 1.~10. & Deficit [GWh] & Obj./výk. [d] & Min. PZP [\%] & Deficit [GWh] & Obj./výk. [d] & Min. PZP [\%] \\
 \midrule
-20~\% & $13\,482 \pm 180$ & 70,5 / 9,7  & 0,0  & $13\,483 \pm 180$ & 56,2 / 36,0 & 0,0 \\
-35~\% & $7\,728 \pm 180$  & 49,3 / 19,4 & 0,0  & $7\,869 \pm 163$  & 15,5 / 54,9 & 0,4 \\
-50~\% & $2\,224 \pm 148$  & 17,4 / 13,2 & 0,7  & $4\,932 \pm 94$   & 0,1 / 46,7  & 7,7 \\
-65~\% & $184 \pm 21$      & 0,2 / 4,2   & 10,3 & $3\,680 \pm 77$   & 0,0 / 36,2  & 19,4 \\
-80~\% & $42 \pm 7$        & 0,0 / 1,2   & 25,0 & $2\,849 \pm 66$   & 0,0 / 29,3  & 32,3 \\
-95~\% & $11 \pm 3$        & 0,0 / 0,4   & 39,8 & $2\,252 \pm 58$   & 0,0 / 24,3  & 45,6 \\
+20~\% & $13\,479 \pm 59$ & 70,4 / 9,6  & 0,0  & $13\,480 \pm 59$ & 56,1 / 35,9 & 0,0 \\
+35~\% & $7\,725 \pm 59$  & 49,1 / 19,4 & 0,0  & $7\,880 \pm 53$  & 15,8 / 54,8 & 0,4 \\
+50~\% & $2\,227 \pm 49$  & 17,4 / 13,0 & 0,7  & $4\,927 \pm 30$  & 0,1 / 46,7  & 7,7 \\
+65~\% & $194 \pm 8$      & 0,2 / 4,2   & 10,4 & $3\,669 \pm 25$  & 0,0 / 36,3  & 19,4 \\
+80~\% & $44 \pm 2$       & 0,0 / 1,3   & 25,0 & $2\,835 \pm 21$  & 0,0 / 29,2  & 32,3 \\
+95~\% & $12 \pm 1$       & 0,0 / 0,4   & 39,8 & $2\,241 \pm 19$  & 0,0 / 24,0  & 45,6 \\
 \bottomrule
 \end{tabular}
 \end{fittable}
@@ -349,7 +349,7 @@ Bod zlomu pro českou soustavu leží mezi 65 a 80~\% podzimního naplnění. Po
 
 V~režimu \texttt{gates} rozdělujeme stejnou celkovou dovozní kapacitu 225~GWh/den rovnoměrně do $N \in \{1, 2, 3, 4, 5, 6\}$ nezávislých potrubních bran. Každou bránu zasahují nezávislé zátěžové výpadky ($\text{MTBF} = 120$~dní, $\text{MTTR} = 21$~dní).
 
-Přechod z~jedné brány na dvě sníží průměrný roční deficit téměř na polovinu, z~1\,537 na 819~GWh, a u~tří bran klesne na 398~GWh (tabulka~\ref{tab:exp3}, obrázek~\ref{fig:exp3}). Pokles pokračuje přes 4~brány (313~GWh) až k~5~branám (206~GWh, pravděpodobnost deficitu 14,0~\%). Pro $N=6$ vychází průměr lehce výše ($249 \pm 93$~GWh oproti $206 \pm 90$~GWh).
+Přechod z~jedné brány na dvě sníží průměrný roční deficit více než na polovinu, z~1\,505 na 733~GWh, a u~tří bran klesne na 428~GWh (tabulka~\ref{tab:exp3}, obrázek~\ref{fig:exp3}). Pokles pokračuje monotónně přes 4~brány (296~GWh) a 5~bran (228~GWh) až k~6~branám (168~GWh, pravděpodobnost deficitu 13,4~\%).
 
 \begin{table}[htb]
 \centering
@@ -363,18 +363,18 @@ Přechod z~jedné brány na dvě sníží průměrný roční deficit téměř n
 Počet bran & $P(D>0)$ & Deficit (95\% CI) & $P_{95}$ & Deficitní dny & Výdrž \\
 $N$ & [\%] & [GWh] & [GWh] & [dny] & [dny] \\
 \midrule
-1 & 42,2 & $1\,537 \pm 361$ & 10\,571 & 12,7 & 333,7 \\
-2 & 29,2 & $819 \pm 208$   & 5\,977  & 7,1  & 348,1 \\
-3 & 22,0 & $398 \pm 125$   & 2\,447  & 4,1  & 354,1 \\
-4 & 19,6 & $313 \pm 100$   & 2\,148  & 3,1  & 356,1 \\
-5 & 14,0 & $206 \pm 90$    & 1\,251  & 2,2  & 358,5 \\
-6 & 16,0 & $249 \pm 93$    & 1\,758  & 2,5  & 358,9 \\
+1 & 43,4 & $1\,505 \pm 108$ & 10\,027 & 12,1 & 334,7 \\
+2 & 28,3 & $733 \pm 62$     & 5\,395  & 6,5  & 349,0 \\
+3 & 22,2 & $428 \pm 42$     & 3\,113  & 4,1  & 354,4 \\
+4 & 17,6 & $296 \pm 31$     & 2\,372  & 3,0  & 357,0 \\
+5 & 15,6 & $228 \pm 28$     & 1\,527  & 2,3  & 358,6 \\
+6 & 13,4 & $168 \pm 22$     & 1\,013  & 1,8  & 359,6 \\
 \bottomrule
 \end{tabular}
 \end{fittable}
 \end{table}
 
-Rozdělení téže kapacity zmenšuje kolísání dodávek, protože souběžný výpadek všech vstupů je málo pravděpodobný. Přínos má klesající mezní efekt: hlavní zlepšení přináší přechod z~1 na 3~nezávislé vstupy, kdy průměrný deficit spadne o~74~\% a $P_{95}$ z~10,6 na 2,4~TWh. Mírný výkyv mezi $N=5$ a $N=6$ leží uvnitř překrývajících se 95\% intervalů spolehlivosti a plyne z~těžkého chvostu exponenciálního rozdělení dob výpadků ($\text{MTTR}=21$~dní), kdy i~v~500 bězích několik dlouhých odstávek posune průměr. Cenzorovaná výdrž (doba do prvního deficitu, kde běhy bez deficitu mají délku celého roku) přitom roste monotónně z~333,7 na 358,9~dne.
+Rozdělení téže kapacity zmenšuje kolísání dodávek, protože souběžný výpadek všech vstupů je málo pravděpodobný. Přínos má klesající mezní efekt: hlavní zlepšení přináší přechod z~1 na 3~nezávislé vstupy, kdy průměrný deficit spadne o~71,5~\% a $P_{95}$ z~10,0 na 3,1~TWh. Další dělení až na 6~bran deficit dále snižuje na 168~GWh (celkem o~88,8~\%) a cenzorovaná výdrž (doba do prvního deficitu, kde běhy bez deficitu mají délku celého roku) roste monotónně z~334,7 na 359,6~dne.
 
 \begin{figure}[htb]
     \centering
@@ -387,7 +387,7 @@ Rozdělení téže kapacity zmenšuje kolísání dodávek, protože souběžný
 
 Abychom oddělili vliv velikosti vyrovnávací nádrže a námořního zpoždění, porovnali jsme větev o~kapacitě 75~GWh/den v~uspořádání $2 \times 2$ oproti referenčnímu potrubí: pevninský terminál (nádrž 2\,500~GWh) a plovoucí FSRU velikosti Eemshavenu (1\,280~GWh~\cite{eems_terminal}), každý pro běžné zpoždění 2,5~dne a bouřkové zpoždění 6,0~dne. Zátěží je 75denní výpadek SZ koridoru od dne~250 a 10denní mráz ($-8\,^\circ\text{C}$ pod normál) od dne~275.
 
-Pevninská nádrž 2\,500~GWh vychází při běžném zpoždění ($13{,}5 \pm 3{,}5$~GWh, 0,0~dne bez zásoby) i~při 6denních bouřích ($13{,}5 \pm 3{,}3$~GWh, 0,3~dne) statisticky stejně jako plynulé potrubí ($13{,}2 \pm 3{,}2$~GWh; tabulka~\ref{tab:exp4}, obrázek~\ref{fig:exp4}). Drobný rozdíl 0,3~GWh vzniká jen jiným pořadím čerpání náhodných čísel pro poruchy jednotek, zatímco průměrná spotřeba je díky CRN ve všech pěti variantách přesně 77,43~TWh. Také FSRU při běžném zpoždění drží deficit na $13{,}4 \pm 3{,}3$~GWh (omezení jen 2,2~dne za rok). Až kombinace menší nádrže FSRU (1\,280~GWh) a bouřkového zpoždění (6,0~dne) vyvolá 15,9~dne bez LNG v~nádrži a zvedne roční deficit na $23{,}7 \pm 6{,}0$~GWh, tedy o~79~\% nad potrubí.
+Pevninská nádrž 2\,500~GWh vychází při běžném zpoždění ($14{,}0 \pm 1{,}3$~GWh, 0,0~dne bez zásoby) i~při 6denních bouřích ($14{,}0 \pm 1{,}3$~GWh, 0,3~dne) velmi blízko plynulému potrubí ($12{,}9 \pm 1{,}1$~GWh; tabulka~\ref{tab:exp4}, obrázek~\ref{fig:exp4}). Drobný rozdíl zhruba 1~GWh vzniká jiným pořadím čerpání náhodných čísel pro poruchy jednotek, zatímco průměrná spotřeba je díky CRN ve všech pěti variantách přesně 77,40~TWh. Také FSRU při běžném zpoždění drží deficit na $15{,}0 \pm 1{,}4$~GWh (omezení jen 2,3~dne za rok). Až kombinace menší nádrže FSRU (1\,280~GWh) a bouřkového zpoždění (6,0~dne) vyvolá 16,0~dne bez LNG v~nádrži a zvedne roční deficit na $23{,}7 \pm 2{,}6$~GWh, tedy o~83,9~\% nad potrubí.
 
 \begin{table}[htb]
 \centering
@@ -401,17 +401,17 @@ Pevninská nádrž 2\,500~GWh vychází při běžném zpoždění ($13{,}5 \pm 
 Konfigurace větve & $P(D>0)$ & Deficit (95\% CI) & Bez LNG & Ček. kotv. / rejda & Přesm. \\
  & [\%] & [GWh] & [dny] & [dny] & [GWh] \\
 \midrule
-Potrubí (75~GWh/d)             & 25,2 & $13{,}2 \pm 3{,}2$ & 0,0  & - / -         & 0 \\
-LNG 2\,500~GWh, zp. 2,5~d      & 22,8 & $13{,}5 \pm 3{,}5$ & 0,0  & 0,12 / 4,7    & 550 \\
-LNG 2\,500~GWh, zp. 6,0~d      & 26,0 & $13{,}5 \pm 3{,}3$ & 0,3  & 0,12 / 3,3    & 433 \\
-LNG FSRU 1\,280~GWh, zp. 2,5~d & 26,4 & $13{,}4 \pm 3{,}3$ & 2,2  & 0,11 / 6,4    & 1\,040 \\
-LNG FSRU 1\,280~GWh, zp. 6,0~d & 31,6 & $23{,}7 \pm 6{,}0$ & 15,9 & 0,12 / 5,6    & 1\,749 \\
+Potrubí (75~GWh/d)             & 24,1 & $12{,}9 \pm 1{,}1$ & 0,0  & - / -         & 0 \\
+LNG 2\,500~GWh, zp. 2,5~d      & 23,6 & $14{,}0 \pm 1{,}3$ & 0,0  & 0,12 / 4,7    & 547 \\
+LNG 2\,500~GWh, zp. 6,0~d      & 23,9 & $14{,}0 \pm 1{,}3$ & 0,3  & 0,12 / 3,4    & 456 \\
+LNG FSRU 1\,280~GWh, zp. 2,5~d & 24,5 & $15{,}0 \pm 1{,}4$ & 2,3  & 0,12 / 6,4    & 1\,052 \\
+LNG FSRU 1\,280~GWh, zp. 6,0~d & 31,8 & $23{,}7 \pm 2{,}6$ & 16,0 & 0,12 / 5,6    & 1\,786 \\
 \bottomrule
 \end{tabular}
 \end{fittable}
 \end{table}
 
-Fronta na sdíleném kotvišti při tomto provozu nebrzdí dodávky; průměrné čekání je 0,11 až 0,12~dne, tedy necelé 3~hodiny. Rozhoduje společný účinek kapacity nádrže a zpoždění lodí. Do nádrže FSRU (1\,280~GWh) se vejde jen 1,2 standardního nákladu (1\,050~GWh), takže dříve připluvší loď musí čekat na rejdě, dokud zásoba neklesne pod 230~GWh (asi 3~dny provozu). Když se pak další loď zdrží v~bouři, chybí v~nádrži rezerva a část nahromaděných lodí po 14~dnech čekání odpluje. Pevninský terminál (2\,500~GWh) pojme náklad s~předstihem a bouře se u~něj téměř neprojeví. Nenulové přesměrování 433 až 550~GWh u~velké nádrže odpovídá asi 0,5~lodi za rok, protože plánovaný přísun má $+2~\%$ rezervu oproti jmenovitému výkonu a poruchy odpařovačů uberou dalších asi $2{,}2~\%$.
+Fronta na sdíleném kotvišti při tomto provozu nebrzdí dodávky; průměrné čekání je kolem 0,12~dne, tedy necelé 3~hodiny. Rozhoduje společný účinek kapacity nádrže a zpoždění lodí. Do nádrže FSRU (1\,280~GWh) se vejde jen 1,2 standardního nákladu (1\,050~GWh), takže dříve připluvší loď musí čekat na rejdě, dokud zásoba neklesne pod 230~GWh (asi 3~dny provozu). Když se pak další loď zdrží v~bouři, chybí v~nádrži rezerva a část nahromaděných lodí po 14~dnech čekání odpluje. Pevninský terminál (2\,500~GWh) pojme náklad s~předstihem a bouře se u~něj téměř neprojeví. Nenulové přesměrování 456 až 547~GWh u~velké nádrže odpovídá asi 0,5~lodi za rok, protože plánovaný přísun má $+2~\%$ rezervu oproti jmenovitému výkonu a poruchy odpařovačů uberou dalších asi $2{,}2~\%$.
 
 \begin{figure}[htb]
     \centering
@@ -422,9 +422,9 @@ Fronta na sdíleném kotvišti při tomto provozu nebrzdí dodávky; průměrné
 
 \subsection{Experiment 5: Současný výpadek dvou koridorů v~zimě}
 
-Simulujeme zimní okno 90~dní od 1.~ledna s~počáteční náplní PZP 70~\% (26\,852~GWh) a průměrnou spotřebou 29,13~TWh. Na celých 90~dní jsou vyřazeny vždy dva ze tří koridorů.
+Simulujeme zimní okno 90~dní od 1.~ledna s~počáteční náplní PZP 70~\% (26\,852~GWh) a průměrnou spotřebou 29,20~TWh. Na celých 90~dní jsou vyřazeny vždy dva ze tří koridorů.
 
-Tabulka~\ref{tab:exp5} a obrázek~\ref{fig:exp5} uvádějí cenzorovanou dobu do prvního deficitu (běhy bez deficitu mají hodnotu 90~dní) i~podmíněný průměr počítaný jen z~běhů, kde deficit skutečně nastal. V~nejtěžší variantě (ztráta SZ a LNG, zbývá jen JV/J 45~GWh/den) nastane deficit v~84,8~\% zim a průměrná cenzorovaná výdrž je $59{,}9 \pm 1{,}9$~dne (podmíněně 54,5~dne, celkový deficit $214{,}1 \pm 26{,}3$~GWh). Při zachování LNG (75~GWh/den) vychází výdrž 77,5~dne ($P=42{,}4~\%$) a při zachování samotného SZ koridoru (105~GWh/den) 87,5~dne ($P=8{,}0~\%$).
+Tabulka~\ref{tab:exp5} a obrázek~\ref{fig:exp5} uvádějí cenzorovanou dobu do prvního deficitu (běhy bez deficitu mají hodnotu 90~dní) i~podmíněný průměr počítaný jen z~běhů, kde deficit skutečně nastal. V~nejtěžší variantě (ztráta SZ a LNG, zbývá jen JV/J 45~GWh/den) nastane deficit v~85,6~\% zim a průměrná cenzorovaná výdrž je $59{,}1 \pm 0{,}6$~dne (podmíněně 53,9~dne, celkový deficit $239{,}7 \pm 9{,}8$~GWh). Při zachování LNG (75~GWh/den) vychází výdrž 77,4~dne ($P=41{,}0~\%$) a při zachování samotného SZ koridoru (105~GWh/den) 86,4~dne ($P=10{,}5~\%$).
 
 \begin{table}[htb]
 \centering
@@ -438,15 +438,15 @@ Tabulka~\ref{tab:exp5} a obrázek~\ref{fig:exp5} uvádějí cenzorovanou dobu do
 Vyřazené koridory & $P(D>0)$ & Výdrž cenz. & Podm. & Deficit & Obj./výk. & Min. PZP \\
 (zbývající tok) & [\%] & [dny] & [dny] & [GWh] & [dny] & [\%] \\
 \midrule
-SZ + LNG (JV/J 45~GWh/d)  & 84,8 & $59{,}9 \pm 1{,}9$ & 54,5 & $214{,}1 \pm 26{,}3$ & 0,18 / 5,73 & 5,4 \\
-SZ + JV/J (LNG 75~GWh/d)  & 42,4 & $77{,}5 \pm 1{,}6$ & 60,6 & $26{,}2 \pm 5{,}5$   & 0,00 / 1,02 & 11,7 \\
-LNG + JV/J (SZ 105~GWh/d) & 8,0  & $87{,}5 \pm 0{,}9$ & 58,3 & $1{,}5 \pm 0{,}6$    & 0,00 / 0,11 & 18,5 \\
+SZ + LNG (JV/J 45~GWh/d)  & 85,6 & $59{,}1 \pm 0{,}6$ & 53,9 & $239{,}7 \pm 9{,}8$ & 0,23 / 6,00 & 5,3 \\
+SZ + JV/J (LNG 75~GWh/d)  & 41,0 & $77{,}4 \pm 0{,}5$ & 59,4 & $31{,}7 \pm 2{,}3$  & 0,00 / 1,14 & 11,6 \\
+LNG + JV/J (SZ 105~GWh/d) & 10,5 & $86{,}4 \pm 0{,}3$ & 56,2 & $3{,}3 \pm 0{,}4$   & 0,00 / 0,16 & 18,3 \\
 \bottomrule
 \end{tabular}
 \end{fittable}
 \end{table}
 
-Ani v~nejhorší kombinaci (SZ a LNG) neznamená 60.~den prázdný zásobník. Z~celkových 5,9~deficitního dne připadá 5,73~dne na nedostatek těžebního výkonu: na konci února klesá náplň PZP na 5 až 15~\%, tlak v~ložisku je nízký a při pozdním mrazu zásobník nestíhá pokrýt špičku, přestože průměrný zůstatek k~31.~březnu činí ještě 5,4~\%. Z~trojice koridorů je nejtěžší nahradit severozápadní potrubní koridor (105~GWh/den), který při ztrátě zbývajících dvou tras udrží soustavu bez deficitu v~92~\% zim.
+Ani v~nejhorší kombinaci (SZ a LNG) neznamená 60.~den prázdný zásobník. Z~celkových 6,2~deficitního dne připadá 6,00~dne na nedostatek těžebního výkonu: na konci února klesá náplň PZP na 5 až 15~\%, tlak v~ložisku je nízký a při pozdním mrazu zásobník nestíhá pokrýt špičku, přestože průměrný zůstatek k~31.~březnu činí ještě 5,3~\%. Z~trojice koridorů je nejtěžší nahradit severozápadní potrubní koridor (105~GWh/den), který při ztrátě zbývajících dvou tras udrží soustavu bez deficitu v~89,5~\% zim.
 
 \begin{figure}[htb]
     \centering
@@ -457,7 +457,7 @@ Ani v~nejhorší kombinaci (SZ a LNG) neznamená 60.~den prázdný zásobník. Z
 
 \subsection{Experiment 6: Srovnání investičních variant}
 
-Pro srovnání investic jsme sestavili kombinovaný krizový rok: 90denní zimní výpadek SZ koridoru od dne~250, 14denní mráz $-10\,^\circ\text{C}$ pod normál od dne~275 a souběžné náhodné výpadky všech koridorů ($\text{MTBF}=180$~dní, $\text{MTTR}=14$~dní; průměrná spotřeba 78,45~TWh). Rozšíření objemu PZP i~stavbu 4.~brány jsme rozdělili do dvou podvariant, aby šlo oddělit efekt samotné infrastruktury od dodatečného plynu:
+Pro srovnání investic jsme sestavili kombinovaný krizový rok: 90denní zimní výpadek SZ koridoru od dne~250, 14denní mráz $-10\,^\circ\text{C}$ pod normál od dne~275 a souběžné náhodné výpadky všech koridorů ($\text{MTBF}=180$~dní, $\text{MTTR}=14$~dní; průměrná spotřeba 78,42~TWh). Rozšíření objemu PZP i~stavbu 4.~brány jsme rozdělili do dvou podvariant, aby šlo oddělit efekt samotné infrastruktury od dodatečného plynu:
 \begin{itemize}
     \item A1 (+30~\% objem PZP, stejná zásoba): kapacita 49\,868~GWh, k~1.~dubnu stejných 13\,426~GWh plynu jako ve výchozím stavu.
     \item A2 (+30~\% objem PZP, předplněno): kapacita 49\,868~GWh a $+4\,028$~GWh počáteční zásoby navíc (35~\% z~nového objemu).
@@ -470,7 +470,7 @@ Výsledky všech variant obsahuje tabulka~\ref{tab:exp6} a obrázek~\ref{fig:exp
 
 \begin{table}[htb]
 \centering
-\caption{Experiment 6: Účinnost investičních variant v~kombinovaném krizovém roce (500 replikací).}
+\caption{Experiment 6: Účinnost investičních variant v~kombinovaném krizovém roce (5\,000 replikací).}
 \label{tab:exp6}
 \small
 \setlength{\tabcolsep}{4.8pt}
@@ -480,22 +480,22 @@ Výsledky všech variant obsahuje tabulka~\ref{tab:exp6} a obrázek~\ref{fig:exp
 Varianta & $P(D>0)$ & Průměr (95\% CI) & Medián & $P_{95}$ & Obj./výk. & Max. PZP \\
  & [\%] & [GWh] & [GWh] & [GWh] & [dny] & [\%] \\
 \midrule
-Současný stav ČR                 & 88,6 & $1\,032 \pm 157$ & 231 & 4\,861 & 5,8 / 7,6  & 78,5 \\
-A1: $+30~\%$ objem (stejná zás.) & 97,6 & $1\,178 \pm 152$ & 509 & 4\,861 & 5,0 / 11,8 & 60,4 \\
-A2: $+30~\%$ objem ($+4$~TWh)    & 89,4 & $390 \pm 66$     & 168 & 1\,433 & 0,8 / 6,5  & 68,4 \\
-B: $+30~\%$ výkon PZP            & 42,4 & $930 \pm 161$    & 0   & 4\,861 & 7,2 / 1,0  & 78,5 \\
-C1: 4.~brána (225~GWh/d)         & 65,8 & $411 \pm 96$     & 39  & 2\,642 & 2,6 / 3,4  & 78,2 \\
-C2: 4.~brána ($+45$~GWh/d)       & 12,2 & $7{,}2 \pm 2{,}6$& 0   & 51     & 0,0 / 0,2  & 97,5 \\
+Současný stav ČR                 & 86,4 & $1\,183 \pm 56$ & 209 & 5\,720 & 6,8 / 7,8  & 78,2 \\
+A1: $+30~\%$ objem (stejná zás.) & 96,7 & $1\,319 \pm 55$ & 478 & 5\,720 & 5,9 / 12,1 & 60,2 \\
+A2: $+30~\%$ objem ($+4$~TWh)    & 88,3 & $446 \pm 25$    & 162 & 1\,860 & 1,2 / 6,8  & 68,2 \\
+B: $+30~\%$ výkon PZP            & 42,7 & $1\,088 \pm 58$ & 0   & 5\,720 & 8,3 / 1,1  & 78,2 \\
+C1: 4.~brána (225~GWh/d)         & 66,8 & $408 \pm 30$    & 36  & 2\,606 & 2,5 / 3,5  & 78,1 \\
+C2: 4.~brána ($+45$~GWh/d)       & 14,4 & $10{,}4 \pm 1{,}6$ & 0 & 58    & 0,0 / 0,3  & 97,3 \\
 \bottomrule
 \end{tabular}
 \end{fittable}
 \end{table}
 
-Samotný větší zásobník bez dalšího plynu (A1) nepomáhá. Při dovozu 225~GWh/den se PZP v~létě naplní nejvýše na 78,5~\% původní kapacity ($\approx 30{,}1$~TWh), takže nový prostor nad 38,36~TWh zůstane nevyužit (maximum 60,4~\%). Nižší relativní naplnění $f$ ale sníží tlakový faktor a zvedne počet dní výkonového deficitu ze 7,6 na 11,8~dne; průměrný deficit roste o~14,1~\% a medián z~231 na 509~GWh. Teprve když se přidaný objem skutečně naplní novým plynem (A2, $+4$~TWh), klesá průměrný deficit o~62,2~\% na 390~GWh.
+Samotný větší zásobník bez dalšího plynu (A1) nepomáhá. Při dovozu 225~GWh/den se PZP v~létě naplní nejvýše na 78,2~\% původní kapacity ($\approx 30{,}0$~TWh), takže nový prostor nad 38,36~TWh zůstane nevyužit (maximum 60,2~\%). Nižší relativní naplnění $f$ ale sníží tlakový faktor a zvedne počet dní výkonového deficitu ze 7,8 na 12,1~dne; průměrný deficit roste o~11,5~\% a medián z~209 na 478~GWh. Teprve když se přidaný objem skutečně naplní novým plynem (A2, $+4$~TWh), klesá průměrný deficit o~62,3~\% na 446~GWh.
 
-Vyšší výkon vytláčení PZP (B) snižuje průměrný deficit jen málo (z~1\,032 na 930~GWh, intervaly spolehlivosti se překrývají), ale podíl deficitních let spadne na méně než polovinu (z~88,6~\% na 42,4~\%) a medián klesne na nulu. Rychlejší těžba totiž pokryje běžnější zimní špičky. V~nejhorších 5~\% let ($P_{95} = 4\,861$~GWh) však zásobník dojde o~něco dříve a objemový deficit vzroste z~5,8 na 7,2~dne.
+Vyšší výkon vytláčení PZP (B) snižuje průměrný deficit jen málo (z~1\,183 na 1\,088~GWh, intervaly spolehlivosti se stále těsně překrývají), ale podíl deficitních let spadne na polovinu (z~86,4~\% na 42,7~\%) a medián klesne na nulu. Rychlejší těžba totiž pokryje běžnější zimní špičky. V~nejhorších 5~\% let ($P_{95} = 5\,720$~GWh) však zásobník dojde o~něco dříve a objemový deficit vzroste z~6,8 na 8,3~dne.
 
-Už prosté rozdělení stávajících 225~GWh/den mezi čtyři nezávislé trasy (C1) sníží průměrný deficit o~60,2~\% (na 411~GWh) a medián na 39~GWh, protože výpadek největší větve ubere 75 místo 105~GWh/den. Pokud čtvrtá brána zároveň přidá 45~GWh/den nové kapacity (C2), klesne deficit o~99,3~\% (na 7,2~GWh), k~čemuž přispívá i~$+16{,}4$~TWh/rok dodatečného dovozu. V~českém kontextu odpovídá severovýchodnímu směru chystané česko-polské propojení STORK~II (dimenze DN~1000, napojení na terminál Świnoujście a plynovod Baltic Pipe o~kapacitě 10~mld.~m$^3$/rok)~\cite{gazsystem_cz,net4gas_tyndp}. V~plánech NET4GAS je však tento projekt nadále veden bez finálního investičního rozhodnutí (non-FID, výhledově po roce 2029)~\cite{net4gas_tyndp}.
+Už prosté rozdělení stávajících 225~GWh/den mezi čtyři nezávislé trasy (C1) sníží průměrný deficit o~65,5~\% (na 408~GWh) a medián na 36~GWh, protože výpadek největší větve ubere 75 místo 105~GWh/den. Pokud čtvrtá brána zároveň přidá 45~GWh/den nové kapacity (C2), klesne deficit o~99,1~\% (na 10,4~GWh), k~čemuž přispívá i~$+16{,}4$~TWh/rok dodatečného dovozu. V~českém kontextu odpovídá severovýchodnímu směru chystané česko-polské propojení STORK~II (dimenze DN~1000, napojení na terminál Świnoujście a plynovod Baltic Pipe o~kapacitě 10~mld.~m$^3$/rok)~\cite{gazsystem_cz,net4gas_tyndp}. V~plánech NET4GAS je však tento projekt nadále veden bez finálního investičního rozhodnutí (non-FID, výhledově po roce 2029)~\cite{net4gas_tyndp}.
 
 Model neporovnává pořizovací náklady (CAPEX) ani cenu nákupu dodatečného plynu ve variantách A2 a C2. Fyzicky nejúčinnější varianta C2 bude zpravidla i~investičně nejnáročnější, zatímco modernizace kompresorů a sušicích linek u~stávajících PZP (B) bývá levnější a rychlejší než stavba nového dálkového interkonektoru nebo geologického úložiště.
 
@@ -515,11 +515,11 @@ Navazující práce by mohla doplnit hodinový podmodel linepacku pro náhlé mr
 % --- 5. ZAVER ---
 \section{Závěr studie}
 
-V~krizové zimě se 45denním výpadkem hlavního koridoru a 14denním mrazem ($-10\,^\circ\text{C}$ pod normál) leží bod zlomu mezi 65 a 80~\% podzimního naplnění PZP k~1.~říjnu. Nad 80~\% objemový deficit mizí, ale kratší výkonové deficity přetrvávají i~při 95~\% (v~21,8~\% zim, průměrně 0,4~dne). Při polovičním výkonu vytláčení (320~GWh/den) nastává i~při 95\% náplni 24,3~dne výkonového deficitu (2\,252~GWh), zatímco 45,6~\% zásob zůstává v~zemi.
+V~krizové zimě se 45denním výpadkem hlavního koridoru a 14denním mrazem ($-10\,^\circ\text{C}$ pod normál) leží bod zlomu mezi 65 a 80~\% podzimního naplnění PZP k~1.~říjnu. Nad 80~\% objemový deficit mizí, ale kratší výkonové deficity přetrvávají i~při 95~\% (v~20,5~\% zim, průměrně 0,4~dne). Při polovičním výkonu vytláčení (320~GWh/den) nastává i~při 95\% náplni 24,0~dne výkonového deficitu (2\,241~GWh), zatímco 45,6~\% zásob zůstává v~zemi.
 
-Izolovaný 90denní výpadek severozápadního koridoru v~běžném počasí snižuje březnovou náplň PZP shodně ze 46,2~\% na 22,1~\% bez ohledu na roční období, ale výkonový deficit hrozí hlavně v~zimě (v~6,0~\% let oproti 0,4~\% na jaře a v~létě). Při současném výpadku dvou koridorů od 1.~ledna (70~\% náplň PZP) je nejtěžší ztráta SZ a LNG koridoru: první výkonový deficit nastává v~průměru po 59,9~dnech (v~84,8~\% zim; podmíněně po 54,5~dnech, průměrný deficit 214,1~GWh). Nejhůře nahraditelnou větví je severozápadní koridor (105~GWh/den).
+Izolovaný 90denní výpadek severozápadního koridoru v~běžném počasí snižuje březnovou náplň PZP shodně ze 46,3~\% na 22,2~\% bez ohledu na roční období, ale výkonový deficit hrozí hlavně v~zimě (v~4,8~\% let oproti 0,5~\% na jaře a v~létě). Při současném výpadku dvou koridorů od 1.~ledna (70~\% náplň PZP) je nejtěžší ztráta SZ a LNG koridoru: první výkonový deficit nastává v~průměru po 59,1~dnech (v~85,6~\% zim; podmíněně po 53,9~dnech, průměrný deficit 239,7~GWh). Nejhůře nahraditelnou větví je severozápadní koridor (105~GWh/den).
 
-LNG terminál s~pevninskou nádrží (2\,500~GWh) dokáže provozně nahradit potrubí i~při 6denních zpožděních v~bouřích. Menší nádrž plovoucího FSRU (1\,280~GWh) obstojí v~běžném provozu, ale při bouřích (zpoždění 6~dní) má 15,9~dne bez zásoby a zvyšuje deficit o~79~\%. Samotné rozšíření prázdného objemu PZP bez dodatečného plynu situaci neřeší, protože nižší relativní tlak zvedl deficit o~14,1~\%. Proti častějším špičkovým výpadkům v~mrazech pomáhá vyšší vytlačovací výkon PZP (pokles pravděpodobnosti deficitu z~88,6~\% na 42,4~\%, medián 0~GWh), který ale nechrání před vyčerpáním zásob v~extrémních letech. Proti dlouhým výpadkům tras má největší fyzický efekt čtvrtý nezávislý koridor: už čistá diverzifikace stávajících 225~GWh/den sníží průměrný deficit o~60,2~\% a přidání nové kapacity $+45$~GWh/den o~99,3~\%. Konečnou volbu investice je nutné posoudit spolu s~pořizovacími náklady a smluvní dostupností plynu.
+LNG terminál s~pevninskou nádrží (2\,500~GWh) dokáže provozně nahradit potrubí i~při 6denních zpožděních v~bouřích. Menší nádrž plovoucího FSRU (1\,280~GWh) obstojí v~běžném provozu, ale při bouřích (zpoždění 6~dní) má 16,0~dne bez zásoby a zvyšuje deficit o~83,9~\%. Samotné rozšíření prázdného objemu PZP bez dodatečného plynu situaci neřeší, protože nižší relativní tlak zvedl deficit o~11,5~\%. Proti častějším špičkovým výpadkům v~mrazech pomáhá vyšší vytlačovací výkon PZP (pokles pravděpodobnosti deficitu z~86,4~\% na 42,7~\%, medián 0~GWh), který ale nechrání před vyčerpáním zásob v~extrémních letech. Proti dlouhým výpadkům tras má největší fyzický efekt čtvrtý nezávislý koridor: už čistá diverzifikace stávajících 225~GWh/den sníží průměrný deficit o~65,5~\% a přidání nové kapacity $+45$~GWh/den o~99,1~\%. Konečnou volbu investice je nutné posoudit spolu s~pořizovacími náklady a smluvní dostupností plynu.
 
 \FloatBarrier
 \bibliographystyle{unsrt}

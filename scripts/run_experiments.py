@@ -403,8 +403,8 @@ def generate_plots():
     ax1.bar(x, means, yerr=nonneg_yerr(means, cis), capsize=4, width=0.56,
             color="#c0392b", alpha=0.82, label="Průměrný roční deficit (95% CI)")
     ymax1 = max(m + c for m, c in zip(means, cis))
-    ax1.set_ylim(0, max(2.2, math.ceil(ymax1 * 2.2) / 2.0))
-    ax1.yaxis.set_major_locator(MultipleLocator(0.5 if ymax1 <= 3.0 else 5.0))
+    ax1.set_ylim(0, max(3.5, math.ceil(ymax1 * 1.20 * 2.0) / 2.0))
+    ax1.yaxis.set_major_locator(MultipleLocator(0.5 if ymax1 <= 4.5 else (1.0 if ymax1 <= 10.0 else 5.0)))
     ax1.set_xticks(x)
     ax1.set_xticklabels(labels1)
     ax1.set_ylabel("Nepokrytá poptávka [GWh]", color="#c0392b")
@@ -537,7 +537,8 @@ def generate_plots():
                   color=["#c0392b", "#d68910", "#1e8449"], alpha=0.85)
     for b, v, c in zip(bars, vals, cis):
         ax.text(b.get_x() + b.get_width() / 2, v + c + 1.8,
-                f"{cz_num(v, 1)} dne", ha="center", va="bottom", fontweight="bold", fontsize=9.2)
+                f"{cz_num(v, 1)} dne", ha="center", va="bottom", fontweight="bold", fontsize=9.2,
+                bbox=dict(facecolor="white", edgecolor="none", pad=1.2, alpha=0.85))
     ax.axhline(90, color="#666666", ls="--", lw=0.9, label="Délka zimního okna (90 dní)")
     ax.set_xticks(x)
     ax.set_xticklabels(labels5)
