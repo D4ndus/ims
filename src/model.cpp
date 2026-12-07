@@ -380,7 +380,7 @@ class DailyBalanceEvent : public Event {
         stat_daily_demand(demand);
         total_demand += demand;
 
-        // 1. Maximalni dostupny pritok ze vsech koridoru (bez odecteni z LNG nadrze)
+        // Maximalni dostupny pritok ze vsech koridoru (bez odecteni z LNG nadrze)
         double pipe_avail = 0.0;
         double lng_avail = 0.0;
         int lng_idx = -1;
@@ -410,7 +410,7 @@ class DailyBalanceEvent : public Event {
 
         const double total_import_avail = pipe_avail + lng_avail;
 
-        // 2. Kapacita PZP pro tento den
+        // Kapacita PZP pro tento den
         const double pzp_pumps_ratio = static_cast<double>(pzp_pumps_store->Free()) /
                                        static_cast<double>(cfg.pzp_pump_units);
         const double fill_frac = (cfg.pzp_capacity > 0.0) ? (pzp_level / cfg.pzp_capacity) : 0.0;
@@ -418,8 +418,8 @@ class DailyBalanceEvent : public Event {
         const double free_vol = std::max(0.0, cfg.pzp_capacity - pzp_level);
         const double max_absorbable = demand + std::min(max_inj, free_vol);
 
-        // 3. Skutecne odebrany dovoz: pri prebytku nad volny objem PZP se omezi odber,
-        //    aby se zbytecne nevycerpavala LNG nadrz
+        // Skutecne odebrany dovoz: pri prebytku nad volny objem PZP se omezi odber,
+        // aby se zbytecne nevycerpavala LNG nadrz
         double actual_import = std::min(total_import_avail, max_absorbable);
         double surplus_curtailed = total_import_avail - actual_import;
         total_curtailed_gwh += surplus_curtailed;
@@ -449,7 +449,7 @@ class DailyBalanceEvent : public Event {
         }
         total_import_used += actual_import;
 
-        // 4. Bilance s PZP (vtlaceni / vytlaceni)
+        // Bilance s PZP (vtlaceni / vytlaceni)
         const double balance = actual_import - demand;
         double pzp_flow = 0.0;
         double deficit = 0.0;
@@ -488,7 +488,7 @@ class DailyBalanceEvent : public Event {
             }
         }
 
-        // 5. Zaznam statistik
+        // Zaznam statistik
         if (pzp_level < min_pzp_level) min_pzp_level = pzp_level;
         if (pzp_level > max_pzp_level) max_pzp_level = pzp_level;
         stat_pzp_fill_pct(100.0 * pzp_level / cfg.pzp_capacity);
