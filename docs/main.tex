@@ -1,7 +1,7 @@
 \documentclass[a4paper,11pt]{article}
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
-\usepackage[czech]{babel}
+\usepackage[czech,shorthands=off]{babel}
 \usepackage{graphicx}
 \usepackage{geometry}
 \usepackage{array}
@@ -144,9 +144,10 @@ Koncepční schéma modelu zachycuje obrázek~\ref{fig:schema}. Jednotlivé čá
     \item Procesy a události (\texttt{Process}, \texttt{Event}): denní bilanci provádí periodická událost \texttt{DailyBalanceEvent}. Nezávisle běží procesy poruch strojů (\texttt{UnitFailureProcess}), náhodných i~plánovaných výpadků koridorů a procesy českých a cizích LNG tankerů (\texttt{LNGTanker}, \texttt{BackgroundLNGTanker}). Souběh plánovaného a náhodného výpadku stejného koridoru hlídá čítač \texttt{active\_outages}, aby konec krátké náhodné poruchy předčasně neukončil delší plánovaný výpadek.
 \end{itemize}
 
+\newsavebox{\schemabox}
 \begin{figure}[htb]
 \centering
-\resizebox{\textwidth}{!}{%
+\begin{lrbox}{\schemabox}
 \begin{tikzpicture}[
     node distance=0.6cm and 0.9cm,
     box/.style={draw=black!75, rounded corners=2pt, align=center, font=\footnotesize, minimum height=0.85cm, inner sep=4pt, fill=white},
@@ -169,7 +170,7 @@ Koncepční schéma modelu zachycuje obrázek~\ref{fig:schema}. Jednotlivé čá
     \node[src, below=0.4cm of rse, dashed, fill=gray!8] (rpl) {Volitelný 4. koridor PL\\{\scriptsize(+45~GWh/d, 3 komp.)}};
 
     % Denni bilance
-    \node[box, fill=orange!10, right=1.0cm of rlng, minimum width=2.5cm, minimum height=2.2cm] (bal) {\textbf{Denní bilance}\\{\scriptsize\texttt{DailyBalanceEvent}}\\krok $\Delta t = 1$~den};
+    \node[box, fill=orange!10, right=1.2cm of rlng, minimum width=2.5cm, minimum height=2.2cm] (bal) {\textbf{Denní bilance}\\{\scriptsize\texttt{DailyBalanceEvent}}\\krok $\Delta t = 1$~den};
 
     % PZP pod bilanci
     \node[pzp, below=0.8cm of bal] (pzp) {\textbf{PZP ČR (8 zásob.)}\\{\scriptsize 38,36~TWh, 8 linek (\texttt{Store})}\\{\scriptsize $W_{\max}(f)$, $I_{\max}=490{,}9$}};
@@ -182,7 +183,7 @@ Koncepční schéma modelu zachycuje obrázek~\ref{fig:schema}. Jednotlivé čá
     \node[outb, right=0.85cm of bal, yshift=-0.55cm] (def) {Deficit (čítač)\\{\scriptsize objemový / výkonový}};
 
     % Poruchy
-    \node[box, fill=gray!10, above=0.45cm of rnw, font=\scriptsize] (fail) {Poruchy jednotek (\texttt{Process}) a výpadky koridorů (\texttt{active\_outages})};
+    \node[box, fill=gray!10, above=0.45cm of rnw, font=\scriptsize] (fail) {Poruchy jednotek (\texttt{Process})\\a výpadky koridorů (\texttt{active\_outages})};
 
     % Sipky
     \draw[arr] (gen) -- (berth);
@@ -191,14 +192,15 @@ Koncepční schéma modelu zachycuje obrázek~\ref{fig:schema}. Jednotlivé čá
     \draw[arr] (rnw.east) -- ++(0.35,0) |- ([yshift=0.55cm]bal.west);
     \draw[arr] (rlng.east) -- (bal.west);
     \draw[arr] (rse.east) -- ++(0.35,0) |- ([yshift=-0.55cm]bal.west);
-    \draw[arr, dashed] (rpl.east) -- ++(0.55,0) |- ([yshift=-0.85cm]bal.west);
+    \draw[arr, dashed] (rpl.east) -- ++(0.60,0) |- ([yshift=-0.85cm]bal.west);
     \draw[arr] (wx) -- (bal);
     \draw[darr] (bal) -- node[right, font=\scriptsize, align=left]{vtláčení /\\vytláčení} (pzp);
     \draw[arr] ([yshift=0.55cm]bal.east) -- (sup.west);
     \draw[arr] ([yshift=-0.55cm]bal.east) -- (def.west);
     \draw[arr, dotted] (fail.south) -- (rnw.north);
-\end{tikzpicture}%
-}
+\end{tikzpicture}
+\end{lrbox}
+\resizebox{\textwidth}{!}{\usebox{\schemabox}}
 \caption{Koncepční blokové schéma simulačního modelu zásobování ČR zemním plynem.}
 \label{fig:schema}
 \end{figure}
