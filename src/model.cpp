@@ -5,7 +5,8 @@
  * Modelovy cas: 1.0 = 1 den (plynarensky rok = 365 dni, den 0 = 1. dubna)
  * Energeticke jednotky: GWh (objemy zasobniku a nadrzi), GWh/den (toky a spotreba)
  *
- * Zdroje parametru: ERU (2024-2025), GIE AGSI+ (2026), NET4GAS, CEZ LNG, CHMU (1991-2020)
+ * Zdroje parametru: ERU (2024-2025), GIE AGSI+ (2026), MND Energy Storage (2026),
+ *                   NET4GAS, CEZ LNG, GIIGNL (2024), CHMU (1991-2020), STORK II
  */
 
 #include <iostream>
@@ -73,7 +74,7 @@ struct SimConfig {
     double lng_tank_init = 1800.0;       // GWh
     double lng_tanker_cargo = 1050.0;    // GWh (~160 tis. m3 LNG)
     double lng_delay_mean = 2.5;         // prumerne zpozdeni tankeru (dny, Exponential)
-    double lng_unload_mean = 1.25;       // doba vykladky tankeru u kotviste (30 h)
+    double lng_unload_mean = 1.25;       // doba vykladky tankeru u kotviste (30 h; GIIGNL: 24-36 h)
     int lng_berths = 1;                  // pocet kotvist
     int lng_vaporizers = 3;              // pocet odparovacich jednotek
 
@@ -514,7 +515,7 @@ int main(int argc, char* argv[]) {
                           !cfg.lng_as_pipeline, cfg.cap_lng, cfg.lng_vaporizers, nullptr, false, 0.0, 0.0});
         routes.push_back({2, "HPS_Lanzhot_Waidhaus", false, cfg.cap_lanzhot, 3, nullptr, false, 0.0, 0.0});
         if (cfg.cap_extra_gate > 0.0) {
-            routes.push_back({3, "Nova_Brana_PL", false, cfg.cap_extra_gate, 3, nullptr, false, 0.0, 0.0});
+            routes.push_back({3, "STORK_II_PL", false, cfg.cap_extra_gate, 3, nullptr, false, 0.0, 0.0});
         }
     } else if (cfg.mode == "gates") {
         double per_gate = cfg.total_import_cap / static_cast<double>(cfg.num_gates);
