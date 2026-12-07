@@ -14,8 +14,9 @@ Diskrétní simulační model zásobování České republiky zemním plynem v j
 - `src/model.cpp` – zdrojový kód simulačního modelu (C++17 + SIMLIB, bez diakritiky)
 - `Makefile` – překlad, spuštění základního běhu, experimentů a vytvoření archivu
 - `scripts/run_experiments.py` – spouštění experimentů (výchozích 500 replikací na scénář) a generování grafů (PDF + PNG)
-- `results/` – CSV výstupy experimentů, souhrnné tabulky (`summary_tables.txt`) a grafy (`results/plots/`)
-- `docs/` – zdrojové soubory simulační studie (`main.tex`, `reference.bib`) pro překlad v Overleafu
+- `scripts/generate_diagrams.py` – generování blokového schématu a Petriho sítě v `matplotlib` (PDF + PNG)
+- `results/` – CSV výstupy experimentů, souhrnné tabulky (`summary_tables.txt`), grafy a diagramy (`results/plots/`)
+- `docs/` – zdrojové soubory studie (`main.tex`, `reference.bib`) a upravitelné diagramy v draw.io (`docs/diagrams/*.drawio`)
 - `studie.pdf` (příp. `dokumentace.pdf`) – přeložená simulační studie ve formátu PDF
 
 ## Překlad a spuštění
