@@ -5,9 +5,9 @@ LDFLAGS = -lsimlib -lm
 TARGET = gas_sim
 SRC = src/model.cpp
 ARCHIVE = 09_xcapkad00_xkrystm00.zip
-DOC = dokumentace.pdf
+DOC = $(firstword $(wildcard studie.pdf dokumentace.pdf))
 
-.PHONY: all run experiments zip clean
+.PHONY: all run experiments plots zip clean clean-results
 
 all: $(TARGET)
 
@@ -15,18 +15,27 @@ $(TARGET): $(SRC)
 	$(CXX) $(CXXFLAGS) -o $@ $< $(LDFLAGS)
 
 run: $(TARGET)
+	mkdir -p results
 	./$(TARGET) --trace results/baseline_trace.csv
 
 experiments: $(TARGET)
 	python3 scripts/run_experiments.py
 
+plots:
+	python3 scripts/run_experiments.py --plots-only
+
 zip:
 	rm -f $(ARCHIVE)
-	@if [ ! -f $(DOC) ]; then \
-		echo "UPOZORNENI: Soubor $(DOC) zatim neexistuje! Pridej ho do teto slozky a spust 'make zip' znovu."; \
+	@if [ -z "$(DOC)" ]; then \
+		echo "UPOZORNENI: Soubor studie.pdf (ani dokumentace.pdf) nebyl nalezen!"; \
 	fi
-	zip -r $(ARCHIVE) src/model.cpp Makefile README.md scripts/run_experiments.py results/*.csv results/plots/*.png $(wildcard $(DOC))
-	@echo "Archiv $(ARCHIVE) byl uspesne vytvoren."
+	zip -r $(ARCHIVE) src/model.cpp Makefile README.md scripts/run_experiments.py \
+		results/*.csv $(wildcard results/summary_tables.txt) \
+		$(wildcard results/plots/*.png) $(wildcard results/plots/*.pdf) $(DOC)
+	@echo "Archiv $(ARCHIVE) vytvoren."
 
 clean:
-	rm -f $(TARGET) $(ARCHIVE) results/*.csv results/plots/*.png
+	rm -f $(TARGET) $(ARCHIVE)
+
+clean-results:
+	rm -f results/*.csv results/summary_tables.txt results/plots/*.png results/plots/*.pdf
